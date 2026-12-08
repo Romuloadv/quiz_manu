@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2b2d6e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png">
+<title>Prova de treino 2 — Língua Portuguesa</title><style>
+:root{--fundo:#fffdf6;--tinta:#232340;--azul:#3e8ef7;--roxo:#8a4fd8;--verde:#2fb36b;--ama:#ffd21f;--fs:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:Verdana,"DejaVu Sans",Tahoma,system-ui,sans-serif;
+  font-size:var(--fs);line-height:1.6;letter-spacing:.02em;word-spacing:.06em;-webkit-text-size-adjust:100%}
+main{max-width:780px;margin:0 auto;padding:10px 16px 90px}
+.barra{position:sticky;top:0;z-index:9;background:#2b2d6e;color:#fff;display:flex;gap:6px;align-items:center;
+  padding:8px 10px;flex-wrap:wrap;font-size:15px;line-height:1.2}
+.barra a,.barra button{color:#fff;background:#ffffff22;border:0;border-radius:10px;padding:9px 12px;font:inherit;text-decoration:none;cursor:pointer}
+.barra button.on{background:var(--ama);color:#232340;font-weight:bold}
+.barra .info{margin-left:auto;text-align:right;opacity:.95}
+h1{font-size:1.45em;color:#2b2d6e;line-height:1.3}
+h2{font-size:1.22em;background:#eef0ff;border-left:6px solid var(--azul);padding:6px 10px;border-radius:6px;margin:1.6em 0 .6em;line-height:1.35}
+h3{font-size:1.06em;color:#2b2d6e;margin:1.2em 0 .4em}
+p,li{margin:0 0 .7em} em,i{font-style:normal;font-weight:bold}
+blockquote{margin:10px 0;padding:10px 14px;background:#fffbea;border:1px solid #f0dc8c;border-radius:8px}
+.dica,.regra,.questao>.dica{border-radius:10px;padding:8px 14px;margin:12px 0}
+.dica{background:#eafaf1;border:1px solid #9fdcb8} .regra{background:#f3ecff;border:1px solid #c9b2f2}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{border:1px solid #c8c8d8;padding:6px 8px;vertical-align:top;text-align:left} th{background:#eef0ff}
+.quebra{display:none}
+textarea.resp{display:block;width:100%;min-height:3.4em;font:inherit;padding:8px 10px;margin:6px 0 14px;border:2px solid #b9bde0;
+  border-radius:10px;background:#fff;line-height:1.5;resize:vertical;color:var(--tinta)}
+input.lacuna{font:inherit;width:min(60%,18em);border:0;border-bottom:2px solid #8a8fc0;background:#fff;padding:2px 6px;color:var(--tinta)}
+input.mini{font:inherit;width:2.4em;text-align:center;border:2px solid #b9bde0;border-radius:6px;padding:0;background:#fff;text-transform:uppercase}
+input.cel{font:inherit;width:100%;border:2px solid #b9bde0;border-radius:8px;background:#fff;padding:4px 8px;color:var(--tinta)}
+input.caixa{width:1.35em;height:1.35em;vertical-align:-.2em;accent-color:var(--verde)}
+textarea:focus,input:focus{outline:3px solid var(--ama);border-color:var(--azul)}
+.gab{display:none;margin:12px 0 24px;padding:10px 14px;border:2px dashed var(--verde);border-radius:10px;background:#f4fff8}
+body.correcao .gab{display:block}
+.gab-tit{font-weight:bold;color:#1d7a47;margin-bottom:6px}
+body.ouvir main p,body.ouvir main li,body.ouvir main td,body.ouvir main h1,body.ouvir main h2,body.ouvir main h3{cursor:pointer}
+.lendo{background:#fff3a8 !important;box-shadow:0 0 0 5px #fff3a8;border-radius:4px}
+.estudei{display:inline-flex;gap:8px;align-items:center;background:#fff;border:2px solid #9fdcb8;border-radius:20px;
+  padding:4px 14px;font-size:.85em;margin:0 0 10px;cursor:pointer}
+.trava{margin:34px 0 10px;padding:14px;border:2px solid #c9b2f2;border-radius:12px;background:#faf7ff}
+.trava input{font:inherit;width:6em;padding:6px;border-radius:8px;border:2px solid #b9bde0}
+.trava button{font:inherit;padding:7px 14px;border-radius:8px;border:0;background:var(--roxo);color:#fff;cursor:pointer}
+.aviso{background:#fff3cd;border:1px solid #f0d27a;border-radius:10px;padding:8px 14px;margin:12px 0}
+img{max-width:100%}
+</style></head><style>
+table.resp td { height: 30pt; }
+table.resp td:first-child { width: 42%; }
+.parenteses p { margin-bottom: 10pt; }
+.regra ul { columns: 2; column-gap: 18pt; }
+.regra li { break-inside: avoid; }
+</style><body><div class="barra"><a href="./">🏠 Início</a>
+<button id="menos" aria-label="letra menor">A−</button><button id="mais" aria-label="letra maior">A+</button>
+<button id="ouvir">🔊 Ouvir</button><span class="info"><span id="prog"></span><br><small id="status"></small></span></div>
+<main>
+<h1 id="prova-de-treino-2-língua-portuguesa">Prova de treino 2 — Língua Portuguesa</h1>
+<p><strong>Nome:</strong> <input autocomplete="off" class="lacuna" data-k="k0"/> <strong>Data:</strong> <input autocomplete="off" class="lacuna" data-k="k1"/>/<input autocomplete="off" class="lacuna" data-k="k2"/></p>
+<p><strong>Valor:</strong> 100 pontos <strong>Nota:</strong> <input autocomplete="off" class="lacuna" data-k="k3"/></p>
+<div class="dica">
+<p><strong>Três lembretes antes de começar</strong></p>
+<ol type="1">
+<li>Leia a <strong>pergunta antes do texto</strong>. Assim você lê o texto já sabendo o que procurar.</li>
+<li>Monte o <strong>sanduíche da resposta</strong>: o <strong>pão de cima</strong> são as palavras da pergunta; o <strong>recheio</strong> é a sua resposta; o <strong>pão de baixo</strong> é a prova (um “porque…” ou o trecho do texto entre aspas).</li>
+<li>Pode <strong>ler em voz alta, baixinho</strong>. Ouvir a própria voz ajuda a entender.</li>
+</ol>
+<p>Nesta prova as perguntas mudam de jeito: marcar X, completar, ligar, V ou F. Leia <strong>como responder</strong> antes de começar cada uma.</p>
+</div>
+<h2 id="texto-entrega-na-chuva">Texto: Entrega na chuva</h2>
+<div class="regra">
+<p><strong>Palavras difíceis</strong></p>
+<ul>
+<li><strong>encharcado:</strong> molhado por completo.</li>
+<li><strong>interfone:</strong> o aparelho do portão que toca dentro de casa.</li>
+<li><strong>alagar:</strong> encher de água (a rua alagou).</li>
+<li><strong>viaduto:</strong> ponte por cima de uma rua ou avenida.</li>
+<li><strong>colete:</strong> roupa sem manga que se usa por cima da camiseta.</li>
+<li><strong>nota:</strong> aqui, é a avaliação que o cliente dá ao entregador no aplicativo.</li>
+<li><strong>gorjeta:</strong> dinheiro a mais que se dá para agradecer um serviço.</li>
+</ul>
+</div>
+<blockquote>
+<p><strong>[1]</strong> Sexta-feira, nove da noite, chuva grossa. Meu pai pediu pizza pelo aplicativo e ficou olhando o celular de minuto em minuto. No mapa, a bicicletinha do entregador andava devagar, parava, andava de novo.</p>
+<p><strong>[2]</strong> — Quarenta minutos! Assim não dá — reclamou meu pai.</p>
+<p><strong>[3]</strong> Quando o interfone tocou, desci com ele até o portão. O entregador estava lá, prendendo a bicicleta na grade, encharcado da cabeça aos pés. Mesmo com a chuva escorrendo pelo rosto, ele assobiava baixinho. A caixa da pizza estava seca, embrulhada num saco plástico que ele protegia com o próprio corpo.</p>
+<p><strong>[4]</strong> — Boa noite! Desculpe a demora. A avenida alagou e precisei dar a volta pelo viaduto.</p>
+<p><strong>[5]</strong> Meu pai pegou a caixa e ainda perguntou, meio bravo:</p>
+<p>— Não dava para vir mais rápido, não?</p>
+<p><strong>[6]</strong> O rapaz, que se chamava Marcos (estava escrito no colete), sorriu e explicou:</p>
+<p>— Para nós, do aplicativo, a chuva não é só água, não, senhor. É pedalar com a roupa grudando no corpo, é carro jogando a água da poça na gente, é o celular quase morrendo no bolso. E se atrasa, a nota cai e a gente ganha menos. Hoje eu já pedalei trinta quilômetros. Mas eu gosto da rua. Cada entrega é um caminho novo. A vida é corrida, mas é minha!</p>
+<p><strong>[7]</strong> Meu pai ficou parado, com a pizza na mão. Eu também. Ninguém falou nada por um tempo. Depois, meu pai subiu correndo, voltou com uma toalha e uma garrafa de água e deu uma gorjeta bem maior do que de costume.</p>
+<p><strong>[8]</strong> Marcos agradeceu, montou na bicicleta e saiu pedalando na chuva, como um jogador que acabou de marcar o gol da final. Estava molhadíssimo, mas sorria.</p>
+<p><strong>[9]</strong> Lá em cima, a pizza estava quentinha. Meu pai comeu quieto. Na hora de dormir, ele me disse que nunca mais ia reclamar de quarenta minutos.</p>
+</blockquote>
+<section class="questao" id="questão-01-10-pontos">
+<h2>Questão 01 (10 pontos)</h2>
+<p>Marcos diz: <strong>“Para nós, do aplicativo, a chuva não é só água”.</strong></p>
+<p><strong>a)</strong> Marque <strong>um X</strong>. Com “nós, do aplicativo”, Marcos se refere: (3 pontos)</p>
+<div class="parenteses">
+<p><input autocomplete="off" class="mini" data-k="k4" maxlength="2"/> só a ele mesmo.</p>
+<p><input autocomplete="off" class="mini" data-k="k5" maxlength="2"/> a ele e ao pai da narradora.</p>
+<p><input autocomplete="off" class="mini" data-k="k6" maxlength="2"/> aos entregadores de aplicativo, que trabalham como ele.</p>
+<p><input autocomplete="off" class="mini" data-k="k7" maxlength="2"/> às pessoas que pedem comida pelo aplicativo.</p>
+</div>
+<p><strong>b)</strong> <strong>Copie</strong> a palavra da frase que mostra que ele fala de mais de uma pessoa. (2 pontos)</p>
+<textarea class="resp" data-k="k8" placeholder="Escreva aqui…" rows="2"></textarea>
+<p><strong>c)</strong> Para Marcos, a chuva “não é só água”. Que <strong>dificuldade</strong> (que sofrimento) ele quer mostrar? <strong>Justifique</strong> com uma parte do texto. (5 pontos)</p>
+<textarea class="resp" data-k="k9" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 01</div>
+<p><strong>a) (3 pontos):</strong> <strong>aos entregadores de aplicativo, que trabalham como ele.</strong></p>
+<p><strong>b) (2 pontos):</strong> <strong>nós</strong> (também vale “a gente”, que aparece logo depois).</p>
+<p><strong>c) (5 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> Quando diz que a chuva “não é só água”, Marcos quer mostrar o sofrimento de trabalhar na chuva: pedalar com a roupa grudando no corpo, levar água da poça dos carros e ainda ganhar menos se atrasar. Isso aparece no trecho: “É pedalar com a roupa grudando no corpo, é carro jogando a água da poça na gente”.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> citar <strong>o cansaço e o desconforto de trabalhar na chuva</strong> (3 pontos) e <strong>copiar um trecho</strong> que prova (2 pontos). Também vale: “a nota cai e a gente ganha menos” e “Hoje eu já pedalei trinta quilômetros”.</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova de 02/12 ela respondeu “ela e a filha” e “o sofrimento da cura da doença”. As duas pistas se repetem aqui: <strong>“nós” = grupo</strong>, e o sofrimento de verdade está <strong>escondido nos detalhes que o personagem conta</strong>, não na palavra principal (chuva, doença).</p>
+</div>
+</section>
+<section class="questao" id="questão-02-10-pontos">
+<h2>Questão 02 (10 pontos)</h2>
+<p><strong>a)</strong> Escreva <strong>V</strong> (verdadeiro) ou <strong>F</strong> (falso). (4 pontos)</p>
+<div class="parenteses">
+<p><input autocomplete="off" class="mini" data-k="k10" maxlength="2"/> Marcos reclamou da chuva e disse que odeia o trabalho.</p>
+<p><input autocomplete="off" class="mini" data-k="k11" maxlength="2"/> A fala “A vida é corrida, mas é minha!” mostra que Marcos é otimista e gosta da vida que tem.</p>
+<p><input autocomplete="off" class="mini" data-k="k12" maxlength="2"/> A frase do parágrafo 3 “Mesmo com a chuva escorrendo pelo rosto, ele assobiava baixinho” confirma o jeito alegre de Marcos.</p>
+<p><input autocomplete="off" class="mini" data-k="k13" maxlength="2"/> Marcos protegeu a pizza da chuva com o próprio corpo.</p>
+</div>
+<p><strong>b)</strong> <strong>Corrija</strong> a frase falsa, reescrevendo-a de um jeito verdadeiro. (2 pontos)</p>
+<textarea class="resp" data-k="k14" placeholder="Escreva aqui…" rows="3"></textarea>
+<p><strong>c)</strong> Depois da fala de Marcos, “ninguém falou nada por um tempo”. <strong>Explique</strong> por que o pai e a narradora ficaram em silêncio. (4 pontos)</p>
+<textarea class="resp" data-k="k15" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 02</div>
+<p><strong>a) (4 pontos, 1 cada):</strong> <strong>F, V, V, V.</strong></p>
+<p><strong>b) (2 pontos):</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> Marcos falou das dificuldades da chuva, mas disse que gosta da rua e do trabalho.</p>
+</blockquote>
+<p><strong>c) (4 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> O pai e a narradora ficaram em silêncio porque ficaram constrangidos, com vergonha. O pai tinha reclamado de quarenta minutos de espera, sem pensar no esforço de Marcos, que pedalou trinta quilômetros na chuva sem reclamar.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> disser <strong>vergonha, constrangimento</strong> ou “perceberam que tinham sido injustos” (3 pontos) e ligar à <strong>reclamação do pai</strong> (1 ponto).</p>
+<p><strong>Bônus:</strong> notar que o pai deu toalha, água e gorjeta maior, um jeito de pedir desculpas sem palavras.</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova ela disse que “a menina ficou sem o que dizer”. Quem se cala é <strong>quem ouviu e percebeu algo</strong>. Pergunte: “Quem tinha reclamado antes?”</p>
+</div>
+</section>
+<section class="questao" id="questão-03-10-pontos">
+<h2>Questão 03 (10 pontos)</h2>
+<p><strong>a)</strong> <strong>Ligue</strong> cada trecho à ideia que ele transmite. Você pode traçar uma linha ou escrever o número no ( ). (6 pontos)</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trecho do texto</th>
+<th>Ideia que ele transmite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>(1)</strong> “saiu pedalando na chuva, como um jogador que acabou de marcar o gol da final”</td>
+<td><input autocomplete="off" class="mini" data-k="k16" maxlength="2"/> o máximo possível: muito, muito molhado</td>
+</tr>
+<tr class="even">
+<td><strong>(2)</strong> “Estava molhadíssimo”</td>
+<td><input autocomplete="off" class="mini" data-k="k17" maxlength="2"/> um grupo de trabalhadores que vivem a mesma coisa</td>
+</tr>
+<tr class="odd">
+<td><strong>(3)</strong> “nós, do aplicativo”</td>
+<td><input autocomplete="off" class="mini" data-k="k18" maxlength="2"/> alegria e orgulho, como quem venceu</td>
+</tr>
+</tbody>
+</table>
+<p><strong>b)</strong> Por que a narradora escreveu <strong>“molhadíssimo”</strong>, e não apenas “molhado”? <strong>Justifique.</strong> (4 pontos)</p>
+<textarea class="resp" data-k="k19" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 03</div>
+<p><strong>a) (6 pontos, 2 cada):</strong> a ordem dos parênteses, de cima para baixo, fica <strong>(2), (3), (1)</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trecho</th>
+<th>Ideia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(1) “como um jogador que acabou de marcar o gol da final”</td>
+<td>alegria e orgulho, como quem venceu</td>
+</tr>
+<tr class="even">
+<td>(2) “Estava molhadíssimo”</td>
+<td>o máximo possível: muito, muito molhado</td>
+</tr>
+<tr class="odd">
+<td>(3) “nós, do aplicativo”</td>
+<td>um grupo de trabalhadores que vivem a mesma coisa</td>
+</tr>
+</tbody>
+</table>
+<p><strong>b) (4 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> A narradora escreveu “molhadíssimo” porque o superlativo mostra que Marcos estava molhado ao máximo, encharcado, depois de pedalar muito na chuva grossa. Só “molhado” não mostraria o tamanho do esforço dele.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> disser <strong>grau máximo / intensidade</strong> (2 pontos) e o <strong>motivo na história</strong> (2 pontos).</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova ela escreveu que o superlativo serve “para dar mais [algo] ao texto”. Isso é genérico. Ensine: <strong>‑íssimo = no máximo</strong>, e completar com “porque, nessa hora da história…”.</p>
+</div>
+</section>
+<section class="questao" id="questão-04-10-pontos">
+<h2>Questão 04 (10 pontos)</h2>
+<p>Leia a tirinha.</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quadro 1</th>
+<th>Quadro 2</th>
+<th>Quadro 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Cena:</strong> Na cozinha, Lia mostra um bolo em cima da mesa.</td>
+<td><strong>Cena:</strong> O irmão, Téo, arregala os olhos.</td>
+<td><strong>Cena:</strong> Lia corta um pedaço gigante só para ela.</td>
+</tr>
+<tr class="even">
+<td><strong>Lia:</strong> “Fiz este bolo de chocolate sozinha!”</td>
+<td><strong>Téo:</strong> “Que bolo enorme! Dá para dez pessoas!”</td>
+<td><strong>Lia:</strong> “Dá para dez… mas eu vou ser a primeira!”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>a)</strong> <strong>Complete</strong> a tabela com a classe de cada palavra. (6 pontos)</p>
+<table class="resp">
+<tr>
+<th>
+Palavra da tirinha
+</th>
+<th>
+Classe da palavra
+</th>
+</tr>
+<tr>
+<td>
+bolo
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k20" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+este
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k21" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+de chocolate
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k22" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+enorme
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k23" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+dez
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k24" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+primeira
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k25" placeholder="escreva"/></td>
+</tr>
+</table>
+<div class="questao">
+<p><strong>b)</strong> <strong>Ligue</strong> cada locução adjetiva ao adjetivo que quer dizer a mesma coisa. Escreva a letra no ( ). (4 pontos)</p>
+<table>
+<thead>
+<tr class="header">
+<th>Locução adjetiva</th>
+<th>Adjetivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>(A)</strong> noite <strong>de chuva</strong></td>
+<td><input autocomplete="off" class="mini" data-k="k26" maxlength="2"/> materno</td>
+</tr>
+<tr class="even">
+<td><strong>(B)</strong> amor <strong>de mãe</strong></td>
+<td><input autocomplete="off" class="mini" data-k="k27" maxlength="2"/> estrelado</td>
+</tr>
+<tr class="odd">
+<td><strong>(C)</strong> luz <strong>do sol</strong></td>
+<td><input autocomplete="off" class="mini" data-k="k28" maxlength="2"/> chuvosa</td>
+</tr>
+<tr class="even">
+<td><strong>(D)</strong> céu <strong>de estrelas</strong></td>
+<td><input autocomplete="off" class="mini" data-k="k29" maxlength="2"/> solar</td>
+</tr>
+</tbody>
+</table>
+</div><div class="gab"><div class="gab-tit">✅ Correção — Questão 04</div>
+<p><strong>a) (6 pontos, 1 cada):</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Palavra</th>
+<th>Classe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bolo</td>
+<td>substantivo</td>
+</tr>
+<tr class="even">
+<td>este</td>
+<td>pronome demonstrativo</td>
+</tr>
+<tr class="odd">
+<td>de chocolate</td>
+<td>locução adjetiva</td>
+</tr>
+<tr class="even">
+<td>enorme</td>
+<td>adjetivo</td>
+</tr>
+<tr class="odd">
+<td>dez</td>
+<td>numeral (cardinal)</td>
+</tr>
+<tr class="even">
+<td>primeira</td>
+<td>numeral (ordinal)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>b) (4 pontos, 1 cada):</strong> a ordem dos parênteses, de cima para baixo, fica <strong>B, D, A, C</strong> (materno = de mãe; estrelado = de estrelas; chuvosa = de chuva; solar = do sol).</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova ela trocou locução adjetiva com adjetivo. <strong>Locução</strong> = <strong>preposição (de, do, da) + substantivo</strong>, com várias palavras. <strong>Adjetivo</strong> = <strong>uma palavra só</strong>. A questão b mostra que as duas fazem o mesmo serviço: “noite <strong>de chuva</strong>” = “noite <strong>chuvosa</strong>”.</p>
+</div>
+</section>
+<section class="questao" id="questão-05-10-pontos">
+<h2>Questão 05 (10 pontos)</h2>
+<p>Leia a cena. Ana e Rafa estão sentados lado a lado no sofá.</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>O que acontece</th>
+<th>O que Ana diz</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ana segura um guarda-chuva <strong>na mão</strong>.</td>
+<td>“<input autocomplete="off" class="lacuna" data-k="k30"/> guarda-chuva aqui é novo.”</td>
+</tr>
+<tr class="even">
+<td>Ana aponta para o casaco <strong>no colo do Rafa</strong>.</td>
+<td>“<input autocomplete="off" class="lacuna" data-k="k31"/> casaco aí é seu, Rafa?”</td>
+</tr>
+<tr class="odd">
+<td>Ana aponta pela janela para uma bicicleta <strong>na calçada, longe dos dois</strong>.</td>
+<td>“<input autocomplete="off" class="lacuna" data-k="k32"/> bicicleta lá na calçada é do entregador.”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>a)</strong> <strong>Complete</strong> as falas com <strong>este</strong>, <strong>esse</strong> ou <strong>aquela</strong>. (6 pontos)</p>
+<p><strong>b)</strong> <strong>Justifique</strong> a palavra que você usou na primeira fala. (4 pontos)</p>
+<textarea class="resp" data-k="k33" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 05</div>
+<p><strong>a) (6 pontos, 2 cada):</strong> <strong>Este</strong> guarda-chuva aqui… / <strong>Esse</strong> casaco aí… / <strong>Aquela</strong> bicicleta lá…</p>
+<p><strong>b) (4 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> Na primeira fala usei “este” porque o guarda-chuva está na mão da Ana, que é quem está falando. “Este” indica o que está perto de quem fala, e a palavra “aqui” confirma.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> disser <strong>perto de quem fala</strong> (3 pontos). <strong>Bônus:</strong> citar o “aqui” (1 ponto).</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova ela sabia que “este = perto”, mas achou que segurar o objeto não contava. <strong>Segurar = o mais perto possível de quem fala.</strong> Rima: <strong>isto aqui, isso aí, aquilo lá</strong>.</p>
+</div>
+</section>
+<section class="questao" id="questão-06-10-pontos">
+<h2>Questão 06 (10 pontos)</h2>
+<p><strong>a)</strong> Escreva <strong>N</strong> para frase <strong>nominal</strong> (sem verbo) ou <strong>V</strong> para frase <strong>verbal</strong> (com verbo). (4 pontos)</p>
+<div class="parenteses">
+<p><input autocomplete="off" class="mini" data-k="k34" maxlength="2"/> Que chuva forte!</p>
+<p><input autocomplete="off" class="mini" data-k="k35" maxlength="2"/> O entregador chegou.</p>
+<p><input autocomplete="off" class="mini" data-k="k36" maxlength="2"/> Boa noite!</p>
+<p><input autocomplete="off" class="mini" data-k="k37" maxlength="2"/> Marcos sorriu.</p>
+</div>
+<p><strong>b)</strong> Leia a frase: <strong>“Meu pai comeu quieto.”</strong></p>
+<p>Marque <strong>um X</strong>: ela é um período <input autocomplete="off" class="mini" data-k="k38" maxlength="2"/> <strong>simples</strong> <input autocomplete="off" class="mini" data-k="k39" maxlength="2"/> <strong>composto</strong>. (2 pontos)</p>
+<p><strong>Justifique</strong> a sua resposta. (4 pontos)</p>
+<textarea class="resp" data-k="k40" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 06</div>
+<p><strong>a) (4 pontos, 1 cada):</strong> <strong>N, V, N, V.</strong></p>
+<p><strong>b) (2 pontos):</strong> <strong>simples.</strong></p>
+<p><strong>Justificativa (4 pontos):</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> A frase “Meu pai comeu quieto” é um período simples porque tem um verbo só (comeu), ou seja, uma oração só.</p>
+</blockquote>
+<p><strong>Se ela errar, a dica é:</strong> ela acertou essa na prova. “Quieto” <strong>não é verbo</strong>: é adjetivo (como o pai estava).</p>
+</div>
+</section>
+<section class="questao" id="questão-07-10-pontos">
+<h2>Questão 07 (10 pontos)</h2>
+<p><strong>a)</strong> Escreva <strong>I</strong> (infinitivo), <strong>G</strong> (gerúndio) ou <strong>P</strong> (particípio) ao lado de cada forma do verbo. (6 pontos)</p>
+<table>
+<tr>
+<td>
+<input autocomplete="off" class="mini" data-k="k41" maxlength="2"/> pedalar
+</td>
+<td>
+<input autocomplete="off" class="mini" data-k="k42" maxlength="2"/> pedalando
+</td>
+<td>
+<input autocomplete="off" class="mini" data-k="k43" maxlength="2"/> pedalado
+</td>
+</tr>
+<tr>
+<td>
+<input autocomplete="off" class="mini" data-k="k44" maxlength="2"/> chovendo
+</td>
+<td>
+<input autocomplete="off" class="mini" data-k="k45" maxlength="2"/> molhado
+</td>
+<td>
+<input autocomplete="off" class="mini" data-k="k46" maxlength="2"/> chover
+</td>
+</tr>
+</table>
+<p><strong>b)</strong> <strong>Complete</strong> a regra. (4 pontos)</p>
+<p>O <strong>infinitivo</strong> termina em <input autocomplete="off" class="lacuna" data-k="k47"/>.</p>
+<p>O <strong>gerúndio</strong> termina em <input autocomplete="off" class="lacuna" data-k="k48"/>.</p>
+<p>O <strong>particípio</strong> (regular) termina em <input autocomplete="off" class="lacuna" data-k="k49"/> ou em <input autocomplete="off" class="lacuna" data-k="k50"/>.</p><div class="gab"><div class="gab-tit">✅ Correção — Questão 07</div>
+<p><strong>a) (6 pontos, 1 cada):</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Infinitivo (I)</th>
+<th>Gerúndio (G)</th>
+<th>Particípio (P)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pedalar</td>
+<td>pedalando</td>
+<td>pedalado</td>
+</tr>
+<tr class="even">
+<td>chover</td>
+<td>chovendo</td>
+<td>molhado</td>
+</tr>
+</tbody>
+</table>
+<p><strong>b) (4 pontos, 1 cada lacuna):</strong> infinitivo: <strong>‑r</strong> (ar, er, ir) · gerúndio: <strong>‑ndo</strong> · particípio: <strong>‑ado</strong> ou <strong>‑ido</strong>.</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova ela chamou o gerúndio de “superlativo”. Superlativo é de <strong>adjetivo</strong> (‑íssimo). As três formas nominais do <strong>verbo</strong> se reconhecem pelo <strong>final</strong>: <strong>‑r, ‑ndo, ‑do</strong>.</p>
+</div>
+</section>
+<section class="questao" id="questão-08-10-pontos">
+<h2>Questão 08 (10 pontos)</h2>
+<p>Leia o poema:</p>
+<blockquote>
+<p><strong>Chuva na janela</strong></p>
+<p>A chuva caiu cantando<br/>
+No vidro da minha janela.<br/>
+Molhado, o gato fugiu<br/>
+Correndo pela viela.</p>
+<p>Eu quero ficar quietinha<br/>
+Olhando a gota escorrer.<br/>
+Lá fora, o quintal lavado<br/>
+Espera o sol aparecer.</p>
+</blockquote>
+<p><strong>Complete</strong> a tabela. Na coluna do meio, escreva: <strong>conjugado</strong>, <strong>infinitivo</strong>, <strong>gerúndio</strong> ou <strong>particípio</strong>. (1 ponto por quadrinho)</p>
+<table class="resp">
+<tr>
+<th>
+Verbo do poema
+</th>
+<th>
+Forma
+</th>
+<th>
+Radical
+</th>
+</tr>
+<tr>
+<td>
+cantando
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k51" placeholder="escreva"/></td>
+<td>
+<input autocomplete="off" class="cel" data-k="k52" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+fugiu
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k53" placeholder="escreva"/></td>
+<td>
+<input autocomplete="off" class="cel" data-k="k54" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+escorrer
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k55" placeholder="escreva"/></td>
+<td>
+<input autocomplete="off" class="cel" data-k="k56" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+molhado
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k57" placeholder="escreva"/></td>
+<td>
+<input autocomplete="off" class="cel" data-k="k58" placeholder="escreva"/></td>
+</tr>
+<tr>
+<td>
+lavado
+</td>
+<td>
+<input autocomplete="off" class="cel" data-k="k59" placeholder="escreva"/></td>
+<td>
+<input autocomplete="off" class="cel" data-k="k60" placeholder="escreva"/></td>
+</tr>
+</table><div class="gab"><div class="gab-tit">✅ Correção — Questão 08</div>
+<table>
+<thead>
+<tr class="header">
+<th>Verbo</th>
+<th>Forma</th>
+<th>Radical</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cantando</td>
+<td>gerúndio</td>
+<td>cant-</td>
+</tr>
+<tr class="even">
+<td>fugiu</td>
+<td>conjugado (passado)</td>
+<td>fug-</td>
+</tr>
+<tr class="odd">
+<td>escorrer</td>
+<td>infinitivo</td>
+<td>escorr-</td>
+</tr>
+<tr class="even">
+<td>molhado</td>
+<td>particípio</td>
+<td>molh-</td>
+</tr>
+<tr class="odd">
+<td>lavado</td>
+<td>particípio</td>
+<td>lav-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Se ela errar, a dica é:</strong> para achar o radical de “fugiu”, primeiro volte ao <strong>nome do verbo</strong> (fugir) e tire o <strong>‑ir</strong>. Para “molhado”, o verbo é molhar → <strong>molh-</strong>.</p>
+</div>
+</section>
+<section class="questao" id="questão-09-10-pontos">
+<h2>Questão 09 (10 pontos)</h2>
+<p><strong>a)</strong> Escreva <strong>V</strong> ou <strong>F</strong>. (4 pontos)</p>
+<div class="parenteses">
+<p><input autocomplete="off" class="mini" data-k="k61" maxlength="2"/> “Pedalar” é <strong>regular</strong>: eu pedalo, eu pedalei. O radical <strong>pedal-</strong> não muda.</p>
+<p><input autocomplete="off" class="mini" data-k="k62" maxlength="2"/> “Ter” é <strong>regular</strong>: eu tenho, eu tive.</p>
+<p><input autocomplete="off" class="mini" data-k="k63" maxlength="2"/> “Fazer” é <strong>irregular</strong>: eu faço, eu fiz.</p>
+<p><input autocomplete="off" class="mini" data-k="k64" maxlength="2"/> “Gostar” é <strong>irregular</strong>: eu gosto, eu gostei.</p>
+</div>
+<p><strong>b)</strong> <strong>Corrija</strong> as duas frases falsas. (2 pontos)</p>
+<textarea class="resp" data-k="k65" placeholder="Escreva aqui…" rows="3"></textarea>
+<p><strong>c)</strong> O verbo <strong>“ir”</strong> é regular ou irregular? <strong>Justifique</strong> com dois exemplos. (4 pontos)</p>
+<textarea class="resp" data-k="k66" placeholder="Escreva aqui…" rows="4"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 09</div>
+<p><strong>a) (4 pontos, 1 cada):</strong> <strong>V, F, V, F.</strong></p>
+<p><strong>b) (2 pontos, 1 cada):</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> “Ter” é <strong>irregular</strong>, porque o radical muda: eu tenho, eu tive. “Gostar” é <strong>regular</strong>, porque o radical gost- não muda: eu gosto, eu gostei.</p>
+</blockquote>
+<p><strong>c) (4 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> O verbo “ir” é irregular, porque ele muda completamente quando é conjugado: eu vou, eu fui.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> disser <strong>irregular</strong> (2 pontos) e der <strong>dois exemplos</strong> em que a palavra muda (vou, fui, vai, foi, irei).</p>
+<p><strong>Se ela errar, a dica é:</strong> use o <strong>teste do “eu”</strong>: conjugue no presente e no passado. Se o começo muda, é irregular. Ela acertou isso na prova com “dar → eu dou”.</p>
+</div>
+</section>
+<section class="questao" id="questão-10-10-pontos">
+<h2>Questão 10 (10 pontos)</h2>
+<p>Leia a frase: <strong>“O olhar do Marcos era calmo, mesmo na chuva.”</strong></p>
+<p><strong>a)</strong> Na frase, <strong>“olhar”</strong> é verbo ou substantivo? <strong>Justifique</strong> com <strong>duas pistas</strong> da frase. (6 pontos)</p>
+<textarea class="resp" data-k="k67" placeholder="Escreva aqui…" rows="4"></textarea>
+<p><strong>b)</strong> Escreva uma frase <strong>sua</strong> em que “olhar” seja <strong>verbo</strong>. (4 pontos)</p>
+<textarea class="resp" data-k="k68" placeholder="Escreva aqui…" rows="3"></textarea><div class="gab"><div class="gab-tit">✅ Correção — Questão 10</div>
+<p><strong>a) (6 pontos)</strong></p>
+<blockquote>
+<p><strong>Resposta-modelo:</strong> Na frase, “olhar” é substantivo, porque vem depois do artigo “o” (o olhar) e dá nome a uma coisa, o jeito de olhar do Marcos. Ela não está indicando uma ação.</p>
+</blockquote>
+<p><strong>Vale ponto se:</strong> disser <strong>substantivo</strong> e der <strong>as duas pistas</strong>: o <strong>artigo “o”</strong> antes (3 pontos) e que está <strong>dando nome</strong>, não indicando ação (3 pontos). Uma pista só vale 3 pontos.</p>
+<p><strong>b) (4 pontos):</strong> qualquer frase em que “olhar” seja ação. Exemplos: “Eu gosto de <strong>olhar</strong> a chuva.” / “Vou <strong>olhar</strong> o mapa do entregador.”</p>
+<p><strong>Se ela errar, a dica é:</strong> na prova, com “o jantar”, ela escreveu só “se fosse verbo seria uma ação” e ganhou metade. Faltou <strong>a prova que está na frase</strong>: o <strong>“o”</strong> antes da palavra. <strong>Teste do artigo:</strong> se tem “o” ou “a” antes e faz sentido, a palavra está funcionando como substantivo.</p>
+</div>
+</section>
+<div class="trava" id="trava"><div class="fechada">
+<b>🔒 Correção (para o papai ou a mamãe)</b><br/>Terminou a prova? Chame um adulto para corrigir junto.<br/>
+<input autocomplete="off" inputmode="numeric" placeholder="senha" type="password"/> <button class="abre">Mostrar correção</button>
+<span class="erro" hidden=""> ❌ senha errada</span></div>
+<div class="aberta" hidden=""><b>🔓 Correção aberta.</b> A resposta-modelo aparece em verde logo abaixo de cada questão.
+<button class="fecha">Esconder correção</button>
+<div class="dica">
+<p><strong>Como corrigir junto com ela</strong></p>
+<ul>
+<li>Nas questões de <strong>marcar, ligar e V ou F</strong>, confira primeiro. Depois peça para ela <strong>explicar em voz alta</strong> uma das escolhas: acertar no chute não ensina.</li>
+<li>Nas questões <strong>“justifique”</strong>, ela não precisa escrever igual à resposta-modelo, precisa ter o <strong>essencial</strong>.</li>
+<li>Erro de ortografia <strong>não tira ponto</strong> neste treino. Anote à parte e treine depois.</li>
+</ul>
+</div>
+</div></div></main><script>
+/* SALVO:inicio — salvamento duplo: navegador (localStorage) + nuvem (VPS, _quiz_manu_servidor.py).
+   O MESMO bloco é copiado para as páginas do site pelo _estudo_manu_site.py: editar só aqui.
+   Regra: vence o mais novo (campo "atualizado"); sem internet, segue só no navegador e envia depois. */
+const SALVO = (() => {
+  // ?api=<url> troca o servidor (teste local); aberto como arquivo (file://), salva só no navegador
+  const API = new URLSearchParams(location.search).get("api") || (location.protocol === "file:" ? "" : "https://vps-contabo.tail1ebe5b.ts.net/api/manu/");
+  const pend = {}, tmr = {}; let ouvStatus = [], ouvAdota = [], status = API ? "…" : "local", ultimo = 0;
+  const aviso = s => { status = s; if (s === "nuvem") ultimo = Date.now(); ouvStatus.forEach(f => { try { f(s); } catch(e){} }); };
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+  const lerLocal = ch => { try { return JSON.parse(localStorage.getItem(ch)) || null; } catch(e){ return null; } };
+  const gravarLocal = (ch, o) => { try { localStorage.setItem(ch, JSON.stringify(o)); } catch(e){} };
+  async function buscar(vaga){
+    if (!API) return undefined;
+    try { const r = await fetch(API + vaga, {cache:"no-store"});
+      if (r.status === 404){ aviso("nuvem"); return null; }
+      if (!r.ok) throw 0; aviso("nuvem"); return await r.json();
+    } catch(e){ aviso("offline"); return undefined; }
+  }
+  async function enviar(vaga, o, fim){
+    if (!API) return null;
+    try { const corpo = JSON.stringify(o);
+      const r = await fetch(API + vaga, {method:"PUT", headers:{"Content-Type":"application/json"}, body:corpo, keepalive: !!fim && corpo.length < 60000});
+      if (r.status === 409){ aviso("nuvem"); return await r.json(); }
+      if (!r.ok) throw 0; aviso("nuvem"); delete pend[vaga]; return null;
+    } catch(e){ aviso("offline"); return null; }
+  }
+  const adotar = (vaga, ch, o) => { gravarLocal(ch, o); ouvAdota.forEach(f => { try { f(vaga, o); } catch(e){} }); };
+  // Na abertura: compara navegador × nuvem e fica com o mais novo (devolve o objeto da nuvem se ele venceu).
+  async function sincronizar(vaga, ch, atual){
+    const n = await buscar(vaga); if (n === undefined) return null;
+    const tl = (atual && atual.atualizado) || 0, tn = (n && n.atualizado) || 0;
+    if (n && tn > tl){ gravarLocal(ch, n); return n; }
+    if (atual && tl > tn){ const r = await enviar(vaga, atual); if (r){ gravarLocal(ch, r); return r; } }
+    return null;
+  }
+  function salvar(vaga, ch, o){
+    o.atualizado = Date.now(); gravarLocal(ch, o);
+    if (!API) return;
+    pend[vaga] = [ch, o]; clearTimeout(tmr[vaga]);
+    tmr[vaga] = setTimeout(async () => { const r = await enviar(vaga, o); if (r) adotar(vaga, ch, r); }, 1200);
+  }
+  function descarregar(){ for (const v in pend){ clearTimeout(tmr[v]); enviar(v, pend[v][1], true); } }
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") descarregar(); });
+  addEventListener("pagehide", descarregar);
+  addEventListener("online", () => { for (const v in pend) enviar(v, pend[v][1]); });
+  setInterval(() => { for (const v in pend) enviar(v, pend[v][1]); }, 30000);
+  const texto = () => !API ? "💾 salvo neste aparelho" : status === "nuvem" ? "☁️ salvo na nuvem" + (ultimo ? " às " + new Date(ultimo).toTimeString().slice(0,5) : "")
+    : status === "offline" ? "💾 salvo no aparelho (sem internet: envio depois)" : "☁️ conectando…";
+  return {lerLocal, salvar, sincronizar, texto, aoStatus: f => ouvStatus.push(f), aoAdotar: f => ouvAdota.push(f), get status(){ return status; }};
+})();
+/* SALVO:fim */
+
+const VAGA = "treino2", CHAVE = "estudo_manu_" + VAGA, SENHA = "1409";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let E = Object.assign({r:{}}, SALVO.lerLocal(CHAVE) || {});
+const campos = () => $$("[data-k]");
+function crescer(t){ if (t.tagName === "TEXTAREA"){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; } }
+function progresso(){
+  const cs = campos(), tot = cs.filter(c => c.type !== "checkbox"), feitos = tot.filter(c => (c.value||"").trim());
+  const est = cs.filter(c => c.type === "checkbox" && c.dataset.k.startsWith("estudei"));
+  $("#prog").textContent = est.length ? `📘 ${est.filter(c=>c.checked).length} de ${est.length} estudadas`
+    : `✏️ ${feitos.length} de ${tot.length} respondidas`;
+}
+function preencher(){ campos().forEach(c => { const v = E.r[c.dataset.k]; if (c.type === "checkbox") c.checked = !!v; else { c.value = v || ""; crescer(c); } }); progresso(); }
+function guardar(c){ E.r[c.dataset.k] = c.type === "checkbox" ? c.checked : c.value; SALVO.salvar(VAGA, CHAVE, E); progresso(); }
+document.addEventListener("input", e => { const c = e.target; if (c.dataset && c.dataset.k){ crescer(c); guardar(c); } });
+document.addEventListener("change", e => { const c = e.target; if (c.dataset && c.dataset.k && c.type === "checkbox") guardar(c); });
+const status = () => $("#status").textContent = SALVO.texto();
+SALVO.aoStatus(status);
+SALVO.aoAdotar((v, o) => { if (v === VAGA){ E = Object.assign({r:{}}, o); preencher(); } });
+// letra
+let fs = +(localStorage.getItem("estudo_manu_fonte") || 20);
+const letra = d => { fs = Math.max(16, Math.min(32, fs + d)); document.documentElement.style.setProperty("--fs", fs + "px"); try { localStorage.setItem("estudo_manu_fonte", fs); } catch(e){} };
+$("#menos").onclick = () => letra(-2); $("#mais").onclick = () => letra(2); letra(0);
+// ouvir: liga o modo e toca no texto para ouvir
+let voz = null;
+const acharVoz = () => { voz = (speechSynthesis.getVoices() || []).find(v => /^pt(-|_)BR/i.test(v.lang)) || (speechSynthesis.getVoices() || []).find(v => /^pt/i.test(v.lang)) || null; };
+if ("speechSynthesis" in window){ acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; } else $("#ouvir").style.display = "none";
+$("#ouvir").onclick = () => { document.body.classList.toggle("ouvir"); $("#ouvir").classList.toggle("on"); speechSynthesis.cancel(); $$(".lendo").forEach(x => x.classList.remove("lendo")); };
+document.addEventListener("click", e => {
+  if (!document.body.classList.contains("ouvir") || e.target.closest("input,textarea,button,a,label,.barra")) return;
+  const el = e.target.closest("main p, main li, main td, main th, main h1, main h2, main h3"); if (!el) return;
+  speechSynthesis.cancel(); $$(".lendo").forEach(x => x.classList.remove("lendo"));
+  const u = new SpeechSynthesisUtterance(el.innerText.replace(/[\[\]“”"«»*_]/g, " ").replace(/‑/g, "-"));
+  u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 0.92;
+  u.onend = () => el.classList.remove("lendo"); el.classList.add("lendo"); speechSynthesis.speak(u);
+});
+// correção (pais)
+const trava = $("#trava");
+if (trava){
+  const abrir = () => { document.body.classList.add("correcao"); trava.querySelector(".fechada").hidden = true; trava.querySelector(".aberta").hidden = false; try { sessionStorage.setItem(CHAVE + "_corr", "1"); } catch(e){} };
+  trava.querySelector("button.abre").onclick = () => { if (trava.querySelector("input").value.trim() === SENHA) abrir(); else { trava.querySelector("input").value = ""; trava.querySelector(".erro").hidden = false; } };
+  trava.querySelector("button.fecha").onclick = () => { document.body.classList.remove("correcao"); trava.querySelector(".fechada").hidden = false; trava.querySelector(".aberta").hidden = true; try { sessionStorage.removeItem(CHAVE + "_corr"); } catch(e){} };
+  try { if (sessionStorage.getItem(CHAVE + "_corr")) abrir(); } catch(e){}
+}
+preencher(); status();
+SALVO.sincronizar(VAGA, CHAVE, E).then(n => { if (n){ E = Object.assign({r:{}}, n); preencher(); } status(); });
+</script></body></html>

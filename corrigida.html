@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2b2d6e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png">
+<title>A prova de Português, agora com as respostas certas</title><style>
+:root{--fundo:#fffdf6;--tinta:#232340;--azul:#3e8ef7;--roxo:#8a4fd8;--verde:#2fb36b;--ama:#ffd21f;--fs:20px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:Verdana,"DejaVu Sans",Tahoma,system-ui,sans-serif;
+  font-size:var(--fs);line-height:1.6;letter-spacing:.02em;word-spacing:.06em;-webkit-text-size-adjust:100%}
+main{max-width:780px;margin:0 auto;padding:10px 16px 90px}
+.barra{position:sticky;top:0;z-index:9;background:#2b2d6e;color:#fff;display:flex;gap:6px;align-items:center;
+  padding:8px 10px;flex-wrap:wrap;font-size:15px;line-height:1.2}
+.barra a,.barra button{color:#fff;background:#ffffff22;border:0;border-radius:10px;padding:9px 12px;font:inherit;text-decoration:none;cursor:pointer}
+.barra button.on{background:var(--ama);color:#232340;font-weight:bold}
+.barra .info{margin-left:auto;text-align:right;opacity:.95}
+h1{font-size:1.45em;color:#2b2d6e;line-height:1.3}
+h2{font-size:1.22em;background:#eef0ff;border-left:6px solid var(--azul);padding:6px 10px;border-radius:6px;margin:1.6em 0 .6em;line-height:1.35}
+h3{font-size:1.06em;color:#2b2d6e;margin:1.2em 0 .4em}
+p,li{margin:0 0 .7em} em,i{font-style:normal;font-weight:bold}
+blockquote{margin:10px 0;padding:10px 14px;background:#fffbea;border:1px solid #f0dc8c;border-radius:8px}
+.dica,.regra,.questao>.dica{border-radius:10px;padding:8px 14px;margin:12px 0}
+.dica{background:#eafaf1;border:1px solid #9fdcb8} .regra{background:#f3ecff;border:1px solid #c9b2f2}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{border:1px solid #c8c8d8;padding:6px 8px;vertical-align:top;text-align:left} th{background:#eef0ff}
+.quebra{display:none}
+textarea.resp{display:block;width:100%;min-height:3.4em;font:inherit;padding:8px 10px;margin:6px 0 14px;border:2px solid #b9bde0;
+  border-radius:10px;background:#fff;line-height:1.5;resize:vertical;color:var(--tinta)}
+input.lacuna{font:inherit;width:min(60%,18em);border:0;border-bottom:2px solid #8a8fc0;background:#fff;padding:2px 6px;color:var(--tinta)}
+input.mini{font:inherit;width:2.4em;text-align:center;border:2px solid #b9bde0;border-radius:6px;padding:0;background:#fff;text-transform:uppercase}
+input.cel{font:inherit;width:100%;border:2px solid #b9bde0;border-radius:8px;background:#fff;padding:4px 8px;color:var(--tinta)}
+input.caixa{width:1.35em;height:1.35em;vertical-align:-.2em;accent-color:var(--verde)}
+textarea:focus,input:focus{outline:3px solid var(--ama);border-color:var(--azul)}
+.gab{display:none;margin:12px 0 24px;padding:10px 14px;border:2px dashed var(--verde);border-radius:10px;background:#f4fff8}
+body.correcao .gab{display:block}
+.gab-tit{font-weight:bold;color:#1d7a47;margin-bottom:6px}
+body.ouvir main p,body.ouvir main li,body.ouvir main td,body.ouvir main h1,body.ouvir main h2,body.ouvir main h3{cursor:pointer}
+.lendo{background:#fff3a8 !important;box-shadow:0 0 0 5px #fff3a8;border-radius:4px}
+.estudei{display:inline-flex;gap:8px;align-items:center;background:#fff;border:2px solid #9fdcb8;border-radius:20px;
+  padding:4px 14px;font-size:.85em;margin:0 0 10px;cursor:pointer}
+.trava{margin:34px 0 10px;padding:14px;border:2px solid #c9b2f2;border-radius:12px;background:#faf7ff}
+.trava input{font:inherit;width:6em;padding:6px;border-radius:8px;border:2px solid #b9bde0}
+.trava button{font:inherit;padding:7px 14px;border-radius:8px;border:0;background:var(--roxo);color:#fff;cursor:pointer}
+.aviso{background:#fff3cd;border:1px solid #f0d27a;border-radius:10px;padding:8px 14px;margin:12px 0}
+img{max-width:100%}
+</style></head><body><div class="barra"><a href="./">🏠 Início</a>
+<button id="menos" aria-label="letra menor">A−</button><button id="mais" aria-label="letra maior">A+</button>
+<button id="ouvir">🔊 Ouvir</button><span class="info"><span id="prog"></span><br><small id="status"></small></span></div>
+<main><h1 id="a-prova-de-português-agora-com-as-respostas-certas">A prova de Português, agora com as respostas certas</h1>
+<p>Manu, esta é a mesma prova que você fez em 02/12. Aqui ela vem com <strong>a resposta certa</strong> de cada questão, explicada <strong>do jeito mais simples possível</strong>.</p>
+<p>Leia <strong>uma questão por vez</strong>. Terminou uma, pode fazer uma pausa.</p>
+<h2 id="primeiro-a-boa-notícia">Primeiro, a boa notícia</h2>
+<p>Você tirou <strong>51 de 100</strong>. E olhe só o que você <strong>acertou inteirinho</strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Questão</th>
+<th>Assunto</th>
+<th>Seus pontos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6</td>
+<td>Frase nominal e período simples</td>
+<td><strong>10 de 10</strong> ✓</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>Verbos no infinitivo</td>
+<td><strong>10 de 10</strong> ✓</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Verbo regular ou irregular</td>
+<td><strong>10 de 10</strong> ✓</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Verbos do poema e radical</td>
+<td><strong>7 de 10</strong> (quase!)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>Classes de palavras na tirinha</td>
+<td><strong>6 de 10</strong> (quase!)</td>
+</tr>
+</tbody>
+</table>
+<p>Ou seja: <strong>verbo você já sabe</strong>. Onde os pontos escaparam foi aqui:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Questão</th>
+<th>Assunto</th>
+<th>Seus pontos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1, 2 e 3</td>
+<td>Entender o texto (interpretação)</td>
+<td>3 de 30</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>Este ou esse?</td>
+<td>0 de 10</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>Verbo ou substantivo (“o jantar”)</td>
+<td>5 de 10</td>
+</tr>
+</tbody>
+</table>
+<p>A boa notícia: esses três assuntos têm <strong>truque</strong>. Os truques estão nesta folha.</p>
+<div class="regra">
+<p><strong>O SANDUÍCHE DA RESPOSTA</strong> 🥪 (use em toda pergunta de escrever)</p>
+<ul>
+<li><strong>Pão de cima:</strong> comece com as palavras da pergunta.</li>
+<li><strong>Recheio:</strong> a sua resposta.</li>
+<li><strong>Pão de baixo:</strong> a prova. Escreva “porque…” ou copie o trecho do texto entre aspas.</li>
+</ul>
+<p>A prova pede isto nas instruções: “Retome o enunciado” e “respostas completas e bem fundamentadas”. O sanduíche faz exatamente isso.</p>
+</div>
+<h2 id="o-texto-a-vida-é-coisa-boa-ignácio-de-loyola-brandão">O texto: “A vida é coisa boa” (Ignácio de Loyola Brandão)</h2>
+<h3 id="antes-de-ler-a-história-em-5-frases">Antes de ler: a história em 5 frases</h3>
+<ol type="1">
+<li>A menina <strong>Lívia</strong>, de 4 anos, acorda com o olho coçando muito.</li>
+<li>A mãe, <strong>Alzeni</strong>, leva a filha ao <strong>posto de saúde</strong>. Espera <strong>três horas</strong> na fila e não consegue médico.</li>
+<li>Alzeni trabalha na casa do <strong>narrador</strong> (o homem que conta a história). Ele e a esposa, Márcia, conseguem uma consulta com um <strong>oftalmologista particular</strong>.</li>
+<li>O médico examina Lívia <strong>brincando</strong>. A menina adora e <strong>nem percebe que foi ao médico</strong>.</li>
+<li>No carro, Alzeni explica por que: para gente pobre, “ir ao médico” é <strong>sofrer na fila</strong>. Todos ficam <strong>em silêncio</strong>.</li>
+</ol>
+<h3 id="palavras-difíceis">Palavras difíceis</h3>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Palavra</th>
+<th>Quer dizer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pálpebra</td>
+<td>a “tampinha” de pele que fecha o olho</td>
+</tr>
+<tr class="even">
+<td>dilema</td>
+<td>quando você não sabe o que fazer e as duas saídas são ruins</td>
+</tr>
+<tr class="odd">
+<td>oftalmologista / oculista</td>
+<td>médico dos olhos</td>
+</tr>
+<tr class="even">
+<td>guia</td>
+<td>papel que autoriza a ir a outro médico</td>
+</tr>
+<tr class="odd">
+<td>encaixe</td>
+<td>consulta marcada de última hora, num horário extra</td>
+</tr>
+<tr class="even">
+<td>resplandecente</td>
+<td>brilhante, linda</td>
+</tr>
+<tr class="odd">
+<td>parafernália</td>
+<td>um monte de aparelhos e objetos</td>
+</tr>
+<tr class="even">
+<td>dilatar a pupila</td>
+<td>abrir a “bolinha preta” do olho (para o médico ver lá dentro)</td>
+</tr>
+<tr class="odd">
+<td>vã esperança</td>
+<td>esperança que não vai dar certo</td>
+</tr>
+<tr class="even">
+<td>subúrbio / periferia</td>
+<td>bairro mais pobre, longe do centro</td>
+</tr>
+<tr class="odd">
+<td>molambenta, estropiada, rotos, esfarrapados</td>
+<td>gente com roupa rasgada, machucada, maltratada</td>
+</tr>
+<tr class="even">
+<td>gozação</td>
+<td>deboche, tirar sarro</td>
+</tr>
+<tr class="odd">
+<td>nos entreolhamos</td>
+<td>um olhou para o outro, sem falar nada</td>
+</tr>
+<tr class="even">
+<td>patroa / patrões</td>
+<td>quem paga o salário de quem trabalha na casa</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso">
+📄 O texto completo está na sua <b>prova impressa</b>. Aqui você tem a história resumida, as palavras difíceis e, em cada questão, o trecho que importa.
+</div>
+<div class="dica">
+<p><strong>Truque do detetive</strong> 🔎 Quando a pergunta diz <strong>“que ideia”</strong>, <strong>“o que revela”</strong>, <strong>“que tipo de”</strong> ou <strong>“por que”</strong>, a resposta <strong>não está escrita igualzinho</strong> no texto. Ela está <strong>escondida</strong>: é um <strong>sentimento</strong>, uma <strong>opinião</strong> ou o <strong>motivo</strong> de alguém. Você junta as pistas e conta o que descobriu.</p>
+</div>
+<h2 id="questão-1-10-pontos">Questão 1 (10 pontos)</h2><label class="estudei"><input class="caixa" data-k="estudei_01" type="checkbox"/> Já estudei esta questão</label>
+<p>Alzeni explica o que é, para ela e para a filha, “ir ao médico”.</p>
+<h3 id="a-para-nós-do-subúrbio-a-quem-ela-se-refere-com-essa-expressão">1a) “Para nós, do subúrbio”: a quem ela se refere com essa expressão?</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> Com a expressão “para nós, do subúrbio”, Alzeni se refere <strong>às pessoas pobres e humildes que moram na periferia</strong>, como ela, e que dependem do posto de saúde público.</p>
+</div>
+<p><strong>Por quê?</strong> A palavra <strong>“nós”</strong> é plural. E “gente de subúrbio” é um <strong>grupo grande de pessoas</strong>. Ela fala em nome de <strong>todo mundo</strong> que vive como ela.</p>
+<p><strong>Você escreveu:</strong> “Ela se refere a ela e sua filha”. Faltou pensar <strong>maior</strong>: não são só as duas, é <strong>todo o grupo</strong>.</p>
+<p><strong>Truque:</strong> viu “nós” + um lugar ou grupo (“do subúrbio”, “da roça”, “da escola”)? A resposta é <strong>o grupo inteiro</strong>.</p>
+<h3 id="b-ir-ao-médico-é-sofrer-mais-do-que-se-sofre-com-a-doença-que-sofrimento-é-esse">1b) “Ir ao médico é sofrer mais do que se sofre com a doença”: que sofrimento é esse?</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> Alzeni se refere ao <strong>sofrimento de ser mal atendida no posto de saúde</strong>: acordar cedo, esperar horas na fila em pé, passar <strong>fome, sede e cansaço</strong>, ver gente doente e desmaiando, aguentar o <strong>descaso</strong> dos atendentes e, no fim, nem saber se vai ser atendida. É a <strong>falta de um atendimento digno</strong>.</p>
+</div>
+<p><strong>Por quê?</strong> Ela mesma faz a lista no parágrafo <strong>[7]</strong>: “ficar um tempão, de pé, na fila”, “morrendo de fome e de sede”, “a gozação dos atendentes”. O sofrimento <strong>não vem da doença</strong>. Vem <strong>do jeito como ela é tratada</strong>.</p>
+<p><strong>Você escreveu:</strong> “sofrimento da cura da doença”. O texto diz o contrário: o sofrimento é <strong>maior que o da doença</strong> e vem <strong>da espera e do mau atendimento</strong>.</p>
+<h2 id="questão-2-10-pontos">Questão 2 (10 pontos)</h2><label class="estudei"><input class="caixa" data-k="estudei_02" type="checkbox"/> Já estudei esta questão</label>
+<p>No carro, Alzeni diz: “Vivemos. Não sabemos como, mas vivemos! A vida é coisa boa!”</p>
+<h3 id="a-o-que-essa-fala-revela-sobre-alzeni-e-a-relação-dela-com-a-vida-ache-no-início-do-texto-um-trecho-que-confirma.">2a) O que essa fala revela sobre Alzeni e a relação dela com a vida? Ache no início do texto um trecho que confirma.</h3>
+<p>Esta pergunta pede <strong>duas coisas</strong>. Faça uma de cada vez:</p>
+<p><input class="caixa" data-k="k0" type="checkbox"/> <strong>① O que a fala revela?</strong></p>
+<p><input class="caixa" data-k="k1" type="checkbox"/> <strong>② Qual trecho do início prova isso?</strong> (copie entre aspas)</p>
+<div class="dica">
+<p><strong>Resposta certa:</strong> A fala revela que Alzeni é uma mulher <strong>forte, otimista e batalhadora</strong>: mesmo com tanta dificuldade, ela <strong>não desiste</strong> e continua <strong>gostando da vida</strong>. Isso aparece logo no início, no trecho “Era cedo, mas Alzeni, preocupada, decidiu levar a filha ao posto de saúde”, e também em “Quase em pânico, mas calma por fora, para não assustar a menina, ela entrou na fila, esperou três horas”.</p>
+</div>
+<p><strong>Por quê?</strong> Ela diz “não sabemos como, mas <strong>vivemos</strong>” e ainda termina com “<strong>a vida é coisa boa</strong>”. Quem fala assim depois de tanto sofrimento é alguém que <strong>não se entrega</strong>. A professora escreveu na sua prova: “resiliência, otimista, trabalhadora”. <strong>Resiliência</strong> = a força de quem cai e levanta.</p>
+<p><strong>Você escreveu:</strong> “Ela revela que eles têm dificuldade financeira”. Isso é <strong>verdade</strong>, mas é o que ela <strong>vive</strong>. A pergunta queria saber <strong>como ela é</strong> por dentro. E faltou a parte <strong>②</strong>, o trecho entre aspas.</p>
+<p><strong>Truque:</strong> “O que revela <strong>sobre ela</strong>” = fale do <strong>jeito de ser</strong> da personagem (corajosa, otimista, medrosa, orgulhosa…), não do problema dela.</p>
+<h3 id="b-por-que-depois-da-fala-de-alzeni-o-resto-da-viagem-foi-em-completo-silêncio">2b) Por que, depois da fala de Alzeni, o resto da viagem foi em completo silêncio?</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> O resto da viagem foi em silêncio porque <strong>os patrões</strong> (o narrador e a Márcia) <strong>ficaram sem palavras, constrangidos</strong> e pensativos. Eles perceberam como a vida de Alzeni era <strong>sofrida</strong> e <strong>diferente da deles</strong>, que podem pagar um médico particular.</p>
+</div>
+<p><strong>Por quê?</strong> Quem ficou quieto foram <strong>os adultos do carro</strong>. Eles tinham acabado de ouvir uma verdade dura. Às vezes, quando a gente descobre uma coisa triste, <strong>não sabe o que dizer</strong>.</p>
+<p><strong>Você escreveu:</strong> “porque a menina ficou sem o que dizer”. Pense em <strong>quem estava ouvindo</strong> a fala de Alzeni: foram os <strong>patrões</strong>. A menina nem entendeu a conversa.</p>
+<h2 id="questão-3-10-pontos">Questão 3 (10 pontos)</h2><label class="estudei"><input class="caixa" data-k="estudei_03" type="checkbox"/> Já estudei esta questão</label>
+<p>“Lívia, num vestido branco, resplandecente, parecendo que ia a um show da Sandy. A mãe não ficava atrás, orgulhosíssima.”</p>
+<h3 id="a-que-ideia-o-narrador-quer-passar-ao-dizer-que-a-menina-parecia-ir-a-um-show-da-sandy">3a) Que ideia o narrador quer passar ao dizer que a menina parecia ir “a um show da Sandy”?</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> O narrador quer mostrar que a menina estava <strong>muito feliz, animada e toda arrumada</strong>, como se fosse a um <strong>evento muito especial</strong>. Para Lívia e para a mãe, ir a um médico particular era <strong>uma festa</strong>, uma coisa rara e importante.</p>
+</div>
+<p><strong>Por quê?</strong> Show de cantora famosa é o quê? <strong>Alegria, festa, roupa especial.</strong> A comparação “parecia que ia a um show” mostra o <strong>sentimento</strong> da menina, não só a roupa.</p>
+<p><strong>Você escreveu:</strong> “a menina estava com o vestido chique”. Você ganhou <strong>3 pontos</strong>, porque está <strong>certo</strong>! Faltou a outra metade: <strong>a emoção</strong> (alegria, animação) e <strong>a importância</strong> do momento.</p>
+<p><strong>Truque:</strong> em toda <strong>comparação</strong> (“parecia”, “como se”, “igual a”), pergunte: <strong>que sentimento essa comparação mostra?</strong></p>
+<h3 id="b-por-que-o-narrador-usou-o-superlativo-orgulhosíssima-para-falar-da-mãe">3b) Por que o narrador usou o superlativo “orgulhosíssima” para falar da mãe?</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> O superlativo “orgulhosíssima” mostra que o orgulho da mãe era <strong>enorme, no máximo</strong>. Ela estava <strong>muito, muito orgulhosa</strong> de ver a filha linda e sendo atendida por um bom médico, coisa que quase nunca acontecia com elas.</p>
+</div>
+<p><strong>Por quê?</strong> <strong>Superlativo</strong> = o máximo. Orgulhosa → <strong>orgulhosíssima</strong> (= muito orgulhosa). O autor usou para mostrar a <strong>intensidade</strong> do sentimento.</p>
+<p><strong>Você escreveu:</strong> “é para dar mais ___ ao texto”. A resposta precisa falar <strong>do sentimento da mãe</strong>, não do texto.</p>
+<p><strong>Truque:</strong> viu <strong>‑íssimo / ‑íssima</strong>? Responda: “mostra que [o sentimento] era <strong>muito forte, no máximo</strong>, porque…”</p>
+<div class="quebra">
+</div>
+<h2 id="questão-4-10-pontos-a-tirinha-do-livro-de-mistério">Questão 4 (10 pontos) — a tirinha do livro de mistério</h2><label class="estudei"><input class="caixa" data-k="estudei_04" type="checkbox"/> Já estudei esta questão</label>
+<blockquote>
+<p><strong>Quadro 1:</strong> uma menina carrega um livro e diz ao amigo: “Este é o livro de mistério mais misterioso que eu já li!”</p>
+<p><strong>Quadro 2:</strong> o amigo pergunta: “Por quê?” Ela responde: “Faltam as últimas vinte páginas!”</p>
+</blockquote>
+<p>(A piada: o livro é “misterioso” porque <strong>está sem o final</strong>!)</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pede</th>
+<th>Resposta certa</th>
+<th>Você</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a) Dois substantivos</td>
+<td><strong>livro</strong>, <strong>páginas</strong> (também vale <strong>mistério</strong>)</td>
+<td>✓ acertou</td>
+</tr>
+<tr class="even">
+<td>b) Um pronome demonstrativo</td>
+<td><strong>Este</strong></td>
+<td>✓ acertou</td>
+</tr>
+<tr class="odd">
+<td>c) Uma locução adjetiva</td>
+<td><strong>de mistério</strong></td>
+<td>✗ escreveu “mais misterioso”</td>
+</tr>
+<tr class="even">
+<td>d) Um adjetivo</td>
+<td><strong>misterioso</strong></td>
+<td>✗ escreveu “mistério”</td>
+</tr>
+<tr class="odd">
+<td>e) Um numeral</td>
+<td><strong>vinte</strong></td>
+<td>✓ acertou</td>
+</tr>
+</tbody>
+</table>
+<div class="regra">
+<p><strong>Adjetivo × locução adjetiva</strong></p>
+<ul>
+<li><strong>Adjetivo</strong> é <strong>uma palavra</strong> que dá característica: livro <strong>misterioso</strong>.</li>
+<li><strong>Locução adjetiva</strong> são <strong>duas ou mais palavras</strong> que fazem o mesmo trabalho, e <strong>sempre começam com preposição</strong> (de, da, do, com, sem…): livro <strong>de mistério</strong>.</li>
+<li>Livro <strong>de mistério</strong> = livro <strong>misterioso</strong>. Mesmo sentido, formas diferentes.</li>
+<li>“<strong>Mais</strong> misterioso” <strong>não é</strong> locução adjetiva: o “mais” só <strong>aumenta</strong> o adjetivo.</li>
+<li><strong>Mistério</strong> é <strong>substantivo</strong> (nome de uma coisa). <strong>Misterioso</strong> é <strong>adjetivo</strong> (característica).</li>
+</ul>
+<p>Mais exemplos: amor <strong>de mãe</strong> = amor <strong>materno</strong> · água <strong>da chuva</strong> = água <strong>pluvial</strong> · menino <strong>sem medo</strong> = menino <strong>corajoso</strong>.</p>
+</div>
+<h2 id="questão-5-10-pontos-este-ou-esse">Questão 5 (10 pontos) — este ou esse?</h2><label class="estudei"><input class="caixa" data-k="estudei_05" type="checkbox"/> Já estudei esta questão</label>
+<blockquote>
+<p><strong>Quadro 1:</strong> uma moça segura a xícara e diz: “Este café aqui está uma delícia!”</p>
+<p><strong>Quadro 2:</strong> a amiga, do outro lado da mesa, responde: “Esse café aí com você é brasileiro.”</p>
+</blockquote>
+<p><strong>Pergunta:</strong> está correto o uso do pronome “este” no primeiro quadrinho? Justifique.</p>
+<div class="dica">
+<p><strong>Resposta certa:</strong> <strong>Sim</strong>, o uso de “este” está <strong>correto</strong>, porque “este” indica o que está <strong>perto de quem fala</strong>. A moça que fala está <strong>segurando o café</strong>, e ela até diz “<strong>aqui</strong>”.</p>
+</div>
+<p><strong>Você escreveu:</strong> “Não, porque ‘este’ é utilizado para indicar coisas perto, mas ela tá segurando o café na mão.”</p>
+<p>Manu, olha que legal: <strong>você sabia a regra!</strong> “Este” = perto. E o café está <strong>na mão dela</strong>, ou seja, <strong>pertíssimo</strong>. Então a conclusão é <strong>SIM</strong>, está certo. Você só tropeçou na última curva.</p>
+<div class="regra">
+<p><strong>A regra do aqui, aí, lá</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Quem tem a coisa?</th>
+<th>Pronome</th>
+<th>Lugar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Eu</strong> (quem fala)</td>
+<td><strong>este, esta, isto</strong></td>
+<td><strong>aqui</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Você</strong> (quem ouve)</td>
+<td><strong>esse, essa, isso</strong></td>
+<td><strong>aí</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>Ninguém</strong> (longe dos dois)</td>
+<td><strong>aquele, aquela, aquilo</strong></td>
+<td><strong>lá</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Para lembrar: <strong>isto aqui, isso aí, aquilo lá</strong>. Ou: es<strong>T</strong>e = <strong>T</strong>á comigo · e<strong>SS</strong>e = está com você (<strong>S</strong> de “<strong>S</strong>eu”).</p>
+<p>No quadrinho 2, a amiga diz “<strong>esse</strong> café <strong>aí</strong> com você”, porque o café está <strong>perto de quem ouve</strong>. Os dois quadrinhos estão certos!</p>
+</div>
+<h2 id="questão-6-10-pontos-você-acertou-tudo">Questão 6 (10 pontos) ✓ você acertou tudo</h2><label class="estudei"><input class="caixa" data-k="estudei_06" type="checkbox"/> Já estudei esta questão</label>
+<p>I. “Este café aqui está delícia!” · II. “Café gostoso!!!”</p>
+<p><strong>a) Qual frase é nominal?</strong> A frase <strong>II</strong>, “Café gostoso!!!”, é nominal, <strong>porque não tem verbo</strong>.</p>
+<p><strong>b) Qual é período simples?</strong> A frase <strong>I</strong> é um período simples, <strong>porque tem um só verbo</strong> (“<strong>está</strong>”). Um verbo = uma oração = período simples.</p>
+<h2 id="questão-7-10-pontos-você-acertou-tudo">Questão 7 (10 pontos) ✓ você acertou tudo</h2><label class="estudei"><input class="caixa" data-k="estudei_07" type="checkbox"/> Já estudei esta questão</label>
+<p><strong>O que “ajudar”, “resolver” e “sorrir” têm em comum?</strong> Os três verbos estão no <strong>infinitivo</strong>, que é uma <strong>forma nominal</strong> do verbo. Todos terminam em <strong>‑r</strong>: ajuda<strong>r</strong>, resolve<strong>r</strong>, sorri<strong>r</strong>.</p>
+<p>Bônus: cada um é de uma <strong>conjugação</strong> diferente: ajud<strong>ar</strong> (1ª), resolv<strong>er</strong> (2ª), sorr<strong>ir</strong> (3ª).</p>
+<h2 id="questão-8-10-pontos-o-poema-passarinho">Questão 8 (10 pontos) — o poema “Passarinho”</h2><label class="estudei"><input class="caixa" data-k="estudei_08" type="checkbox"/> Já estudei esta questão</label>
+<blockquote>
+<p>Eu <strong>vi</strong> um passarinho / Entre a folhagem do meu jardim. / Pequeno e gorduchinho / <strong>Brincando</strong> entre as folhas de cetim. // <strong>Voa</strong>, <strong>voa</strong>, passarinho, / Numa alegria sem fim / Por entre as folhas de arminho / Brancas como jasmim.</p>
+</blockquote>
+<p><strong>a) Verbos do poema:</strong> <strong>vi</strong>, <strong>brincando</strong> e <strong>voa</strong>. ✓ você acertou!</p>
+<p><strong>b) A que forma nominal pertence “brincando”?</strong> Ao <strong>gerúndio</strong>. Você escreveu “superlativo”, que é coisa de <strong>adjetivo</strong> (lindíssimo). Verbo terminado em <strong>‑ndo</strong> é <strong>gerúndio</strong>.</p>
+<p><strong>c) Radical:</strong> <strong>brinc</strong>‑ar · <strong>vo</strong>‑ar · <strong>part</strong>‑ir · <strong>pass</strong>‑ar. ✓ você acertou todos!</p>
+<div class="regra">
+<p><strong>As 3 formas nominais do verbo</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Forma</th>
+<th>Termina em</th>
+<th>Exemplo</th>
+<th>Dica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Infinitivo</strong></td>
+<td><strong>‑r</strong></td>
+<td>brinca<strong>r</strong>, corre<strong>r</strong>, sorri<strong>r</strong></td>
+<td>o “nome” do verbo, como no dicionário</td>
+</tr>
+<tr class="even">
+<td><strong>Gerúndio</strong></td>
+<td><strong>‑ndo</strong></td>
+<td>brinca<strong>ndo</strong>, corre<strong>ndo</strong>, sorri<strong>ndo</strong></td>
+<td>a ação <strong>acontecendo agora</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>Particípio</strong></td>
+<td><strong>‑ado / ‑ido</strong></td>
+<td>brinc<strong>ado</strong>, corr<strong>ido</strong>, sorr<strong>ido</strong></td>
+<td>a ação <strong>já terminada</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Radical</strong> = o pedaço que <strong>não muda</strong>. Tire o ‑ar, ‑er ou ‑ir: <strong>brinc</strong>ar → <strong>brinc</strong>o, <strong>brinc</strong>ando, <strong>brinc</strong>ou.</p>
+</div>
+<h2 id="questões-9-e-10-a-tirinha-do-viking">Questões 9 e 10 — a tirinha do viking</h2><label class="estudei"><input class="caixa" data-k="estudei_09" type="checkbox"/> Já estudei esta questão</label>
+<blockquote>
+<p><strong>Quadro 1:</strong> a esposa diz: “Hagar, vá cortar madeira para o fogo.” Ele responde: “O que lhe dá o direito de me dar ordens assim?”</p>
+<p><strong>Quadro 2:</strong> ela responde: “Frango assado e bolinhos para o jantar.”</p>
+<p><strong>Quadro 3:</strong> ele, cortando lenha: “Ai, ai… A vida é feita de trocas.”</p>
+</blockquote>
+<h3 id="o-verbo-dar-é-regular-ou-irregular-10-pontos-você-acertou">9. O verbo “dar” é regular ou irregular? (10 pontos) ✓ você acertou</h3>
+<p>O verbo “dar” é <strong>irregular</strong>, porque <strong>muda de forma</strong> de um jeito diferente do modelo: o certo é <strong>eu dou</strong> (e não “eu do”), <strong>ele dá</strong>, <strong>eu dei</strong>, <strong>eles deram</strong>. Um verbo regular, como “amar”, segue o modelo certinho: eu am<strong>o</strong>, ele am<strong>a</strong>.</p>
+<h3 id="jantar-em-frango-assado-e-bolinhos-para-o-jantar-é-verbo-ou-substantivo-10-pontos">10. “Jantar”, em “Frango assado e bolinhos para o jantar”, é verbo ou substantivo? (10 pontos)</h3>
+<div class="dica">
+<p><strong>Resposta certa:</strong> Na frase, “jantar” é <strong>substantivo</strong>, porque vem depois do <strong>artigo “o”</strong> (“<strong>o</strong> jantar”) e está <strong>dando nome à refeição</strong>. Nessa frase, a palavra não indica uma ação.</p>
+</div>
+<p><strong>Você escreveu:</strong> “é substantivo, porque se fosse verbo seria uma ação”. Você <strong>acertou que é substantivo</strong> e ganhou <strong>5 pontos</strong>. Faltou <strong>provar com a pista da frase</strong>: o <strong>“o”</strong> antes de “jantar”.</p>
+<div class="regra">
+<p><strong>Teste do artigo</strong> 🧪</p>
+<p>Dá para colocar <strong>o, a, um, uma</strong> antes da palavra e a frase continua fazendo sentido? Então ela é <strong>substantivo</strong>.</p>
+<ul>
+<li>“Frango para <strong>o jantar</strong>” → tem artigo → <strong>substantivo</strong> (nome da refeição).</li>
+<li>“Vamos <strong>jantar</strong> cedo” → é a ação de comer → <strong>verbo</strong>.</li>
+</ul>
+<p>Funciona com outras: <strong>o olhar</strong> dela, <strong>um andar</strong> engraçado, <strong>o sorrir</strong> da criança.</p>
+</div>
+<div class="quebra">
+</div>
+<h2 id="palavras-para-treinar-a-escrita">Palavras para treinar a escrita</h2>
+<p>Na prova, a cada 5 erros de escrita desconta um pouquinho. Estas apareceram na sua prova. Treine escrevendo <strong>3 vezes</strong> cada uma, <strong>falando em voz alta</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Escreva assim</th>
+<th>Truque</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>financeira</strong></td>
+<td>vem de “finan<strong>ç</strong>a”, por isso tem <strong>c</strong></td>
+</tr>
+<tr class="even">
+<td><strong>dizer</strong></td>
+<td>verbo terminado em <strong>‑zer</strong>: di<strong>z</strong>er, fa<strong>z</strong>er, tra<strong>z</strong>er</td>
+</tr>
+<tr class="odd">
+<td><strong>viagem</strong></td>
+<td>tem <strong>i</strong> antes do <strong>a</strong>: v<strong>i</strong>‑a-gem</td>
+</tr>
+<tr class="even">
+<td><strong>poema</strong></td>
+<td>termina com <strong>m</strong>: poe<strong>m</strong>a (o <strong>m</strong> tem duas “pernas”, o <strong>n</strong> tem uma)</td>
+</tr>
+<tr class="odd">
+<td><strong>superlativo</strong></td>
+<td><strong>p</strong> de “<strong>p</strong>ra cima”: su<strong>p</strong>erlativo é o máximo, o mais alto</td>
+</tr>
+<tr class="even">
+<td><strong>pessoa</strong></td>
+<td>começa com <strong>p</strong> e tem <strong>ss</strong>: <strong>p</strong>e<strong>ss</strong>oa · “<strong>a</strong> primeira pessoa”</td>
+</tr>
+<tr class="odd">
+<td><strong>fosse</strong></td>
+<td>tem <strong>ss</strong>: fo<strong>ss</strong>e (como pa<strong>ss</strong>ar, de<strong>ss</strong>e)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="resumo-de-bolso-cola-na-parede">Resumo de bolso (cola na parede)</h2>
+<ol type="1">
+<li><strong>Sanduíche:</strong> palavras da pergunta + resposta + prova (“porque…” ou trecho entre aspas).</li>
+<li><strong>Pergunta com duas partes?</strong> Marque ① e ② e faça uma de cada vez.</li>
+<li><strong>“Que ideia / o que revela / por que”</strong> = resposta escondida: <strong>sentimento</strong> ou <strong>motivo</strong>.</li>
+<li><strong>“Nós” + grupo</strong> = o grupo inteiro.</li>
+<li><strong>Isto aqui, isso aí, aquilo lá.</strong></li>
+<li><strong>Locução adjetiva</strong> começa com <strong>preposição</strong>: de mistério, sem medo, com amor.</li>
+<li><strong>‑r</strong> infinitivo · <strong>‑ndo</strong> gerúndio · <strong>‑ado/‑ido</strong> particípio.</li>
+<li><strong>Tem artigo antes</strong> (o jantar)? É <strong>substantivo</strong>.</li>
+</ol>
+</main><script>
+/* SALVO:inicio — salvamento duplo: navegador (localStorage) + nuvem (VPS, _quiz_manu_servidor.py).
+   O MESMO bloco é copiado para as páginas do site pelo _estudo_manu_site.py: editar só aqui.
+   Regra: vence o mais novo (campo "atualizado"); sem internet, segue só no navegador e envia depois. */
+const SALVO = (() => {
+  // ?api=<url> troca o servidor (teste local); aberto como arquivo (file://), salva só no navegador
+  const API = new URLSearchParams(location.search).get("api") || (location.protocol === "file:" ? "" : "https://vps-contabo.tail1ebe5b.ts.net/api/manu/");
+  const pend = {}, tmr = {}; let ouvStatus = [], ouvAdota = [], status = API ? "…" : "local", ultimo = 0;
+  const aviso = s => { status = s; if (s === "nuvem") ultimo = Date.now(); ouvStatus.forEach(f => { try { f(s); } catch(e){} }); };
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+  const lerLocal = ch => { try { return JSON.parse(localStorage.getItem(ch)) || null; } catch(e){ return null; } };
+  const gravarLocal = (ch, o) => { try { localStorage.setItem(ch, JSON.stringify(o)); } catch(e){} };
+  async function buscar(vaga){
+    if (!API) return undefined;
+    try { const r = await fetch(API + vaga, {cache:"no-store"});
+      if (r.status === 404){ aviso("nuvem"); return null; }
+      if (!r.ok) throw 0; aviso("nuvem"); return await r.json();
+    } catch(e){ aviso("offline"); return undefined; }
+  }
+  async function enviar(vaga, o, fim){
+    if (!API) return null;
+    try { const corpo = JSON.stringify(o);
+      const r = await fetch(API + vaga, {method:"PUT", headers:{"Content-Type":"application/json"}, body:corpo, keepalive: !!fim && corpo.length < 60000});
+      if (r.status === 409){ aviso("nuvem"); return await r.json(); }
+      if (!r.ok) throw 0; aviso("nuvem"); delete pend[vaga]; return null;
+    } catch(e){ aviso("offline"); return null; }
+  }
+  const adotar = (vaga, ch, o) => { gravarLocal(ch, o); ouvAdota.forEach(f => { try { f(vaga, o); } catch(e){} }); };
+  // Na abertura: compara navegador × nuvem e fica com o mais novo (devolve o objeto da nuvem se ele venceu).
+  async function sincronizar(vaga, ch, atual){
+    const n = await buscar(vaga); if (n === undefined) return null;
+    const tl = (atual && atual.atualizado) || 0, tn = (n && n.atualizado) || 0;
+    if (n && tn > tl){ gravarLocal(ch, n); return n; }
+    if (atual && tl > tn){ const r = await enviar(vaga, atual); if (r){ gravarLocal(ch, r); return r; } }
+    return null;
+  }
+  function salvar(vaga, ch, o){
+    o.atualizado = Date.now(); gravarLocal(ch, o);
+    if (!API) return;
+    pend[vaga] = [ch, o]; clearTimeout(tmr[vaga]);
+    tmr[vaga] = setTimeout(async () => { const r = await enviar(vaga, o); if (r) adotar(vaga, ch, r); }, 1200);
+  }
+  function descarregar(){ for (const v in pend){ clearTimeout(tmr[v]); enviar(v, pend[v][1], true); } }
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") descarregar(); });
+  addEventListener("pagehide", descarregar);
+  addEventListener("online", () => { for (const v in pend) enviar(v, pend[v][1]); });
+  setInterval(() => { for (const v in pend) enviar(v, pend[v][1]); }, 30000);
+  const texto = () => !API ? "💾 salvo neste aparelho" : status === "nuvem" ? "☁️ salvo na nuvem" + (ultimo ? " às " + new Date(ultimo).toTimeString().slice(0,5) : "")
+    : status === "offline" ? "💾 salvo no aparelho (sem internet: envio depois)" : "☁️ conectando…";
+  return {lerLocal, salvar, sincronizar, texto, aoStatus: f => ouvStatus.push(f), aoAdotar: f => ouvAdota.push(f), get status(){ return status; }};
+})();
+/* SALVO:fim */
+
+const VAGA = "corrigida", CHAVE = "estudo_manu_" + VAGA, SENHA = "1409";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let E = Object.assign({r:{}}, SALVO.lerLocal(CHAVE) || {});
+const campos = () => $$("[data-k]");
+function crescer(t){ if (t.tagName === "TEXTAREA"){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 4) + "px"; } }
+function progresso(){
+  const cs = campos(), tot = cs.filter(c => c.type !== "checkbox"), feitos = tot.filter(c => (c.value||"").trim());
+  const est = cs.filter(c => c.type === "checkbox" && c.dataset.k.startsWith("estudei"));
+  $("#prog").textContent = est.length ? `📘 ${est.filter(c=>c.checked).length} de ${est.length} estudadas`
+    : `✏️ ${feitos.length} de ${tot.length} respondidas`;
+}
+function preencher(){ campos().forEach(c => { const v = E.r[c.dataset.k]; if (c.type === "checkbox") c.checked = !!v; else { c.value = v || ""; crescer(c); } }); progresso(); }
+function guardar(c){ E.r[c.dataset.k] = c.type === "checkbox" ? c.checked : c.value; SALVO.salvar(VAGA, CHAVE, E); progresso(); }
+document.addEventListener("input", e => { const c = e.target; if (c.dataset && c.dataset.k){ crescer(c); guardar(c); } });
+document.addEventListener("change", e => { const c = e.target; if (c.dataset && c.dataset.k && c.type === "checkbox") guardar(c); });
+const status = () => $("#status").textContent = SALVO.texto();
+SALVO.aoStatus(status);
+SALVO.aoAdotar((v, o) => { if (v === VAGA){ E = Object.assign({r:{}}, o); preencher(); } });
+// letra
+let fs = +(localStorage.getItem("estudo_manu_fonte") || 20);
+const letra = d => { fs = Math.max(16, Math.min(32, fs + d)); document.documentElement.style.setProperty("--fs", fs + "px"); try { localStorage.setItem("estudo_manu_fonte", fs); } catch(e){} };
+$("#menos").onclick = () => letra(-2); $("#mais").onclick = () => letra(2); letra(0);
+// ouvir: liga o modo e toca no texto para ouvir
+let voz = null;
+const acharVoz = () => { voz = (speechSynthesis.getVoices() || []).find(v => /^pt(-|_)BR/i.test(v.lang)) || (speechSynthesis.getVoices() || []).find(v => /^pt/i.test(v.lang)) || null; };
+if ("speechSynthesis" in window){ acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; } else $("#ouvir").style.display = "none";
+$("#ouvir").onclick = () => { document.body.classList.toggle("ouvir"); $("#ouvir").classList.toggle("on"); speechSynthesis.cancel(); $$(".lendo").forEach(x => x.classList.remove("lendo")); };
+document.addEventListener("click", e => {
+  if (!document.body.classList.contains("ouvir") || e.target.closest("input,textarea,button,a,label,.barra")) return;
+  const el = e.target.closest("main p, main li, main td, main th, main h1, main h2, main h3"); if (!el) return;
+  speechSynthesis.cancel(); $$(".lendo").forEach(x => x.classList.remove("lendo"));
+  const u = new SpeechSynthesisUtterance(el.innerText.replace(/[\[\]“”"«»*_]/g, " ").replace(/‑/g, "-"));
+  u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 0.92;
+  u.onend = () => el.classList.remove("lendo"); el.classList.add("lendo"); speechSynthesis.speak(u);
+});
+// correção (pais)
+const trava = $("#trava");
+if (trava){
+  const abrir = () => { document.body.classList.add("correcao"); trava.querySelector(".fechada").hidden = true; trava.querySelector(".aberta").hidden = false; try { sessionStorage.setItem(CHAVE + "_corr", "1"); } catch(e){} };
+  trava.querySelector("button.abre").onclick = () => { if (trava.querySelector("input").value.trim() === SENHA) abrir(); else { trava.querySelector("input").value = ""; trava.querySelector(".erro").hidden = false; } };
+  trava.querySelector("button.fecha").onclick = () => { document.body.classList.remove("correcao"); trava.querySelector(".fechada").hidden = false; trava.querySelector(".aberta").hidden = true; try { sessionStorage.removeItem(CHAVE + "_corr"); } catch(e){} };
+  try { if (sessionStorage.getItem(CHAVE + "_corr")) abrir(); } catch(e){}
+}
+preencher(); status();
+SALVO.sincronizar(VAGA, CHAVE, E).then(n => { if (n){ E = Object.assign({r:{}}, n); preencher(); } status(); });
+</script></body></html>

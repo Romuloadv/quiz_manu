@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2d6e">
+<title>Quiz da Manu — Recuperação de Português</title>
+<!--
+  _quiz_manu.html — quiz de Português (6º ano, recuperação 3ª etapa 2026) da Manu.
+  Arquivo único: abre no celular, no PC ou no tablet, com ou sem internet.
+  Progresso fica salvo no próprio navegador (localStorage); "Ajustes" tem backup por código.
+  Conteúdo: interpretação de crônica, sanduíche da resposta (justificar), substantivo, adjetivo,
+  pronome, numeral, verbo e frase/oração/período. Versão de terminal (anterior): _quiz_manu.py
+  08/12/2026: saiu fábula; entrou o que a prova de 02/12 cobrou (crônica, este/esse/aquele,
+  locução adjetiva, formas nominais, radical, regular/irregular, verbo que vira substantivo) e
+  4 mecânicas novas: Resposta + Porquê (rp), Detetive do trecho (trecho), Corta-radical (corte),
+  Este/esse/aquele em cena (cena) e o modo Chefão da prova.
+  Conferência do banco: abrir com #teste no fim do endereço. Prévia de uma questão: #q=<id>.
+-->
+<style>
+:root{
+  --fundo:#2b2d6e; --fundo2:#3b3f99; --cartao:#fffdf6; --tinta:#232340; --suave:#6b6b8a;
+  --ama:#ffd21f; --verde:#2fb36b; --verm:#e8484f; --azul:#3e8ef7; --roxo:#8a4fd8;
+  --fs:19px; --fonte:"Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif; --esp:0;
+}
+body.letra-grande{--fs:23px}
+body.letra-facil{--fonte:Verdana,Tahoma,"DejaVu Sans",sans-serif; --esp:.04em}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#4a4fc0 0,var(--fundo) 55%) fixed;color:var(--tinta);
+  font-family:var(--fonte);font-size:var(--fs);letter-spacing:var(--esp);line-height:1.45;min-height:100vh;
+  -webkit-tap-highlight-color:transparent}
+#app{max-width:680px;margin:0 auto;padding:12px 12px 40px}
+.topo{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:10px}
+.topo .nome{font-weight:800;font-size:1.1em}
+.topo .mini{font-size:.75em;opacity:.85}
+.barra{height:12px;background:#ffffff33;border-radius:8px;overflow:hidden;margin-top:4px}
+.barra>i{display:block;height:100%;background:linear-gradient(90deg,var(--ama),#ff9f1a);border-radius:8px;transition:width .5s}
+.cartao{background:var(--cartao);border-radius:18px;padding:16px;box-shadow:0 6px 0 #0003;margin-bottom:14px}
+h1,h2,h3{margin:.2em 0 .5em;line-height:1.2}
+h1{font-size:1.45em}h2{font-size:1.2em}h3{font-size:1.05em}
+.btn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;padding:14px 16px;margin:8px 0;
+  font:inherit;font-weight:700;text-align:left;cursor:pointer;background:#fff;color:var(--tinta);
+  box-shadow:0 4px 0 #0002;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.btn .ic{font-size:1.5em;width:1.6em;text-align:center;flex:none}
+.btn small{display:block;font-weight:400;color:var(--suave);font-size:.78em}
+.btn.ama{background:var(--ama)}.btn.verde{background:var(--verde);color:#fff}.btn.azul{background:var(--azul);color:#fff}
+.btn.roxo{background:var(--roxo);color:#fff}.btn.cinza{background:#e7e7f0}
+.btn.centro{justify-content:center;text-align:center}
+.btn[disabled]{opacity:.5}
+.linha{display:flex;gap:8px}.linha>*{flex:1}
+.chip{display:inline-block;background:#eef;border-radius:20px;padding:2px 10px;font-size:.72em;font-weight:700;color:#445}
+.opcao{display:flex;gap:10px;align-items:flex-start;width:100%;border:3px solid #dde;border-radius:14px;background:#fff;
+  padding:12px;margin:8px 0;font:inherit;text-align:left;cursor:pointer;color:var(--tinta)}
+.opcao b{flex:none;background:#eef;border-radius:8px;width:1.7em;text-align:center}
+.opcao.certa{border-color:var(--verde);background:#e3f8ec}.opcao.certa b{background:var(--verde);color:#fff}
+.opcao.errada{border-color:var(--verm);background:#fde6e7}.opcao.errada b{background:var(--verm);color:#fff}
+.opcao:disabled{cursor:default}
+.texto{background:#fff7dc;border-left:6px solid var(--ama);border-radius:10px;padding:10px 12px;margin:10px 0;white-space:pre-line}
+.texto summary{cursor:pointer;font-weight:700}
+.pergunta{font-weight:700;font-size:1.05em;margin:8px 0}
+.palavras{line-height:2.3;margin:10px 0}
+.pal{display:inline-block;border:2px solid #ccd;background:#fff;border-radius:10px;padding:0 8px;margin:2px;font:inherit;cursor:pointer;color:var(--tinta)}
+.pal.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+.pal.ok{background:var(--verde);color:#fff;border-color:var(--verde)}
+.pal.x{background:var(--verm);color:#fff;border-color:var(--verm)}
+.pal.falta{border:3px dashed var(--verde)}
+.feedback{border-radius:14px;padding:12px;margin-top:10px;animation:sobe .3s}
+.feedback.bom{background:#e3f8ec}.feedback.ruim{background:#fff1d6}
+.fala{display:flex;gap:10px;align-items:center;font-weight:700}
+.fala .av{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.explica{margin-top:8px}
+.ouvir{border:0;background:#eef;border-radius:10px;font-size:1.1em;padding:4px 10px;cursor:pointer;float:right}
+.pontos{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
+.pontos i{width:14px;height:14px;border-radius:50%;background:#dde}
+.pontos i.c{background:var(--verde)}.pontos i.e{background:var(--verm)}.pontos i.a{background:var(--ama);outline:2px solid #e0a800}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.item{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 3px 0 #0002;font-size:.85em}
+.item.bloq{opacity:.45;filter:grayscale(1)}
+.item svg{width:84px;height:84px}
+.aula p{margin:.4em 0}.aula .ex{background:#eef6ff;border-left:5px solid var(--azul);border-radius:8px;padding:6px 10px;margin:6px 0}
+.aula h3{color:var(--roxo)}
+.combo{color:#d35400;font-weight:800;text-align:center;animation:pulsa .6s}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal.on{display:flex}
+#modal .cartao{max-width:440px;width:100%;text-align:center;animation:entra .5s}
+#modal svg.grande{width:min(70vw,260px);height:auto}
+.balanca{animation:balanca 1s ease-in-out 3}
+.voa{animation:voa 3s ease-in-out infinite}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:10;animation:cai linear forwards;pointer-events:none}
+@keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes entra{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes sobe{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulsa{50%{transform:scale(1.15)}}
+@keyframes balanca{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+@keyframes voa{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.rodape{color:#fffa;text-align:center;font-size:.7em;margin-top:20px}
+svg.px{shape-rendering:crispEdges}
+/* --- mecânicas novas (08/12/2026) --- */
+.passo{display:inline-block;background:#fff1c9;border-radius:10px;padding:2px 10px;font-weight:800;font-size:.8em;margin-top:8px}
+.passo.p2{background:#dff1ff}
+.dica1{margin:12px 0 4px;font-weight:700}
+.modelo{background:#fffbea;border:2px dashed #e0c46c;border-radius:10px;padding:8px 10px;margin-top:8px}
+.ouvirtx{border:0;background:#fff1c9;border-radius:8px;padding:2px 8px;font:inherit;font-size:.8em;cursor:pointer;margin:2px 0}
+.afirma{background:#eef6ff;border-left:5px solid var(--azul);border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:700}
+.cronica{background:#fff7dc;border-left:6px solid var(--ama);border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.8}
+.cronica p{margin:0 0 10px}
+.cronica .num{display:inline-block;background:var(--ama);border-radius:6px;font-size:.7em;font-weight:800;padding:0 6px;margin-right:2px}
+.fr{cursor:pointer;border-radius:6px;padding:1px 2px;border-bottom:2px dotted #c9a83b;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fr.alt{background:#ffeaa0}
+.fr.sel{background:var(--azul);color:#fff;border-color:var(--azul)}
+.fr.ok{background:var(--verde);color:#fff;border-color:var(--verde)}
+.fr.x{background:var(--verm);color:#fff;border-color:var(--verm)}
+.fr.falta{outline:3px dashed var(--verde);outline-offset:1px}
+.letras{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:14px 0 6px}
+.letra{font:inherit;font-size:1.5em;font-weight:800;min-width:1.5em;padding:6px 3px;border:3px solid #ccd;border-radius:10px;background:#fff;cursor:pointer;color:var(--tinta)}
+.letra.rad{background:#dff1ff;border-color:var(--azul)}
+.letra.ok{background:#e3f8ec;border-color:var(--verde)}
+.tesoura{font-size:1.5em}
+.previa{text-align:center;font-size:1.1em;margin:4px 0 8px;min-height:1.5em}
+.balaofala{position:relative;background:#fff;border:3px solid #334;border-radius:16px;padding:8px 12px;margin:10px 0 14px;font-size:1.2em;font-weight:700}
+.balaofala:after{content:"";position:absolute;left:22px;bottom:-14px;border:11px solid transparent;border-top-color:#334;border-bottom:0}
+.lacuna{display:inline-block;min-width:3em;border-bottom:3px solid var(--azul);text-align:center;color:var(--azul)}
+.lacuna.ok{color:var(--verde);border-color:var(--verde)}.lacuna.x{color:var(--verm);border-color:var(--verm)}
+.cena{display:flex;gap:6px;align-items:flex-end;background:linear-gradient(#e8f4ff,#f6fff0);border-radius:14px;padding:10px 6px 8px;margin:6px 0 10px}
+.lugar{flex:1;text-align:center;font-size:.72em;font-weight:700;color:var(--suave)}
+.lugar .emo{font-size:2.6em;line-height:1.15;white-space:nowrap}
+.lugar.longe{flex:1.2;border-left:2px dashed #bcd}
+.btn.ok3{background:var(--verde);color:#fff}.btn.x3{background:var(--verm);color:#fff}
+.chefe{display:flex;gap:10px;align-items:center;background:#f1ecff;border-radius:14px;padding:8px 10px;margin:4px 0 8px;font-size:.9em}
+.chefe .av{width:62px;flex:none}
+.barra.vida{background:#d9d4ea}.barra.vida>i{background:linear-gradient(90deg,#8a4fd8,#3e8ef7)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><div class="cartao" id="modalc"></div></div>
+
+<script>
+"use strict";
+/* ================================================================ DESENHOS (pixel art) */
+const SPR = {
+  pikachu:{p:{K:"#463c32",Y:"#ffd700",R:"#eb3c3c",W:"#fff"},g:[
+    ".KK................KK.",".KKK..............KKK.","..KKK............KKK..","..KYYK..........KYYK..",
+    "...KYYK........KYYK...","...KYYYK......KYYYK...","....KYYYKKKKKKYYYK....","....KYYYYYYYYYYYYK....",
+    "...KYYYYYYYYYYYYYYK...","..KYYYYYYYYYYYYYYYYK..","..KYYKKKYYYYYYKKKYYK..",".KYYYKWKYYYYYYKWKYYYK.",
+    ".KYYYKKKYYYYYYKKKYYYK.",".KRRYYYYYYKKYYYYYYRRK.",".KRRRYYYYYYYYYYYYRRRK.",".KRRYYYYKYYYYKYYYYRRK.",
+    "..KYYYYYYKKKKYYYYYYK..","...KYYYYYYYYYYYYYYK...","....KKYYYYYYYYYYKK....","......KKKKKKKKKK......"]},
+  pokebola:{p:{K:"#505050",R:"#e61e28",W:"#f5f5f5",G:"#b4b4b4"},g:[
+    ".....KKKKKK.....","...KKRRRRRRKK...","..KRWWRRRRRRRK..",".KRWWRRRRRRRRRK.",".KRRRRRRRRRRRRK.",
+    "KRRRRRKKKKRRRRRK","KRRRRKWWWWKRRRRK","KKKKKKWWGWKKKKKK","KWWWWKWWWWKWWWWK","KWWWWWKKKKWWWWWK",
+    ".KWWWWWWWWWWWWK.",".KWWWWWWWWWWWWK.","..KWWWWWWWWWWK..","...KKWWWWWWKK...",".....KKKKKK....."]},
+  master:{p:{K:"#505050",U:"#7d37b4",P:"#f064b4",W:"#f5f5f5",G:"#b4b4b4"},g:[
+    "......KKKKK......","....KKUUUUUKK....","..KKPPUUUUUPPKK..",".KPPPUWUUUWUPPPK.",".KPPUUWWUWWUUPPK.",
+    "KUPUUUWUWUWUUUPUK","KUUUUUWUUUWUUUUUK","KUUUUUKKKKKUUUUUK","KKKKKKWWGWWKKKKKK","KWWWWKWWWWWKWWWWK",
+    "KWWWWWKKKKKWWWWWK","KWWWWWWWWWWWWWWWK",".KWWWWWWWWWWWWWK.",".KWWWWWWWWWWWWWK.","..KWWWWWWWWWWWK..",
+    "...KKWWWWWWWKK...",".....KKKKKKK....."]},
+  gumball:{p:{K:"#26264a",B:"#6aa8e8",W:"#fff",P:"#f08fb0"},g:[
+    ".KK........KK.",".KBK......KBK.",".KBBK....KBBK.",".KBBBKKKKBBBK.","KBBBBBBBBBBBBK",
+    "KBWWWBBBBWWWBK","KBWWKBBBBKWWBK","KBWWKBBBBKWWBK","KBBWWBBBBWWBBK","KBBBBBPPBBBBBK",
+    "KBBBKBBBBKBBBK",".KBBBKKKKBBBK.","..KBBBBBBBBK..","...KKKKKKKK..."]},
+  darwin:{p:{K:"#4a2a10",O:"#ff8c1a",W:"#fff",R:"#c0392b"},g:[
+    "...KKKKKKKK...","..KOOOOOOOOK..",".KOWWWOOWWWOK.",".KOWKWOOWKWOK.",".KOWWWOOWWWOK.",
+    "KOOOOOOOOOOOOK","KOOOOKKKKOOOOK","KOOOKRRRRKOOOK",".KOOOKKKKOOOK.","..KOOOOOOOOK..","...KKKKKKKK..."]},
+  bulbasaur:{p:{K:"#1f3d33",G:"#64c8aa",D:"#2e8b6e",L:"#5aaa46",W:"#fff",R:"#d63a3a"},g:[
+    "........KKK.....","......KKLLLK....",".....KLLLLLLK...","....KLLDLLLLLK..","..KKKLLLLLDLLK..",
+    ".KGGGKLLLLLLK...","KGGGGGKKKKKKGK..","KGWRGGGGGGGGGK..","KGWKGGGDGGGGGGK.","KGGGGGGGGDGGGGK.",
+    ".KGGKKGGGGGGDGK.","..KGGGGGGGGGGGK.","..KGKGGKKGGKGK..","..KKWKKK.KKWKK.."]},
+  eevee:{p:{K:"#3a2410",E:"#b8783c",C:"#f3e2b8",W:"#fff"},g:[
+    "KK..........KK","KEK........KEK","KEEK......KEEK","KEEEK....KEEEK",".KEEEKKKKEEEK.",
+    ".KEEEEEEEEEEK.","KEEKWEEEEKWEEK","KEEKKEEEEKKEEK","KEEEEEKKEEEEEK",".KEEEEEEEEEEK.",
+    "KCCKKEEEEKKCCK","KCCCCKEEKCCCCK",".KCCCCCCCCCCK.","..KKCCCCCCKK.."]},
+  squirtle:{p:{K:"#1d3550",B:"#7cc4f0",S:"#a5652a",C:"#f5dc96",W:"#fff"},g:[
+    "....KKKKK.......","...KBBBBBK......","..KBBBBBBBK.....","..KBBWKBBBK.....","..KBBKKBBBK.....",
+    "..KBBBBBBK......","...KKBBBK.KK....","..KSKCCCKKSSK...",".KSKCCCCCKSSK.KK",".KSKCCCCCKSSKKBK",
+    "..KSKCCCKSSK.KBK","...KBKKKBK..KBK.","..KBBK.KBBKKBK..","..KKK...KKK.K..."]},
+  psyduck:{p:{K:"#3d2f00",Y:"#ffd84a",O:"#ffb38a",W:"#fff"},g:[
+    ".....K.K.K......","....KYKYKYK.....","...KYYYYYYYK....","..KYYYYYYYYYK...","..KYWWYYYWWYK...",
+    "..KYWKYYYKWYK...","..KYYYYYYYYYK...","..KYYOOOOOYYK...","...KOOOOOOOK....","...KYOOOOOYK....",
+    "..KYYKKKKKYYK...",".KYYYYYYYYYYYK..",".KYYYYYYYYYYYK..","..KKYYYYYYYKK...","...KOOK.KOOK...."]},
+  charmander:{p:{K:"#4a1f00",O:"#ff8a2a",C:"#ffe08a",W:"#fff",F:"#ff3b1f",Y:"#ffe14a"},g:[
+    "....KKKK........","...KOOOOK.......","..KOOOOOOK......","..KOOOKWOK......","..KOOOKKOK......",
+    "..KOOOOOOK....F.","...KOOOOK....FYF","..KOKCCKOK...FYF","..KOKCCCKOK..KF.","...KCCCCKOK.KOK.",
+    "...KCCCCKOOKOK..","...KOCCOKOOOK...","...KOOOOK.KK....","..KOOKKOOK......","..KKK..KKK......"]},
+  jigglypuff:{p:{K:"#5a2340",P:"#ffb3d1",B:"#3e8ef7",W:"#fff"},g:[
+    ".....KKKK.......","..KKKPPPPK.KK...",".KPPKPPPPPKPK...",".KPPPPPPPPPPK...","KPPPPPPPPPPPPK..",
+    "KPWWBPPPPWWBPK..","KPWBBPPPPWBBPK..","KPBBBPPPPBBBPK..","KPPPPPPPPPPPPK..","KPPPPPKKPPPPPK..",
+    ".KPPPPPPPPPPK...","..KPPPPPPPPK....","...KKKKKKKK....."]},
+  snorlax:{p:{K:"#14303a",D:"#2f7f99",C:"#f4e4c1",W:"#fff"},g:[
+    "..KK......KK..",".KDDK....KDDK.",".KDDDKKKKDDDK.","KDDCCCCCCCCDDK","KDCKKCCCCKKCDK",
+    "KDCCCCCCCCCCDK","KDCCWKKKKWCCDK",".KDCCCCCCCCDK.","KDDDCCCCCCDDDK","KDDCCCCCCCCDDK",
+    "KDCCCCCCCCCCDK","KDCCCCCCCCCCDK",".KDCCCCCCCCDK.","..KCCKKKKCCK..","..KKK....KKK.."]},
+  togepi:{p:{K:"#3a3a3a",Y:"#ffe9a0",W:"#fff",R:"#e8484f",B:"#3e8ef7"},g:[
+    "......KK......",".....KYYK.....","....KYYYYK....","...KYKYYKYK...","...KYYYYYYK...",
+    "..KYYYYYYYYK..",".KWKWKWKWKWWK.","KWWWWWWWWWWWWK","KWRWWWWWWBWWWK","KWWWWBWWWWWWWK",
+    "KWWRWWWWRWWWWK",".KWWWWWWWWWWK.","..KKKKKKKKKK.."]},
+  balao:{p:{},g:[".xxxx.","xxxxxx","xWxxxx","xxxxxx","xxxxxx",".xxxx.","..xx.."]},
+};
+const PAL_OURO = {K:"#785a14",R:"#ffbe00",W:"#fff5cd",G:"#e6be46"};
+const PAL_SHINY = {K:"#463c32",Y:"#ffaa1e",R:"#eb3c3c",W:"#fff",A:"#eb3c50",B:"#4696f5",C:"#5acd78",S:"#d7d7d7"};
+
+function pikachuVoador(){
+  const P = SPR.pikachu.g, w = P[0].length;
+  const g = Array.from({length:14},()=>Array(w).fill(".")).concat(P.map(l=>l.split("")));
+  for (const [lin,col,cor] of [[2,1,"A"],[0,8,"B"],[2,15,"C"]])
+    SPR.balao.g.forEach((ln,dy)=>[...ln].forEach((ch,dx)=>{ if(ch!=".") g[lin+dy][col+dx] = ch=="x"?cor:ch; }));
+  for (const [[r0,c0],[r1,c1]] of [[[9,4],[19,9]],[[7,10],[19,10]],[[9,17],[19,12]]])
+    for (let i=0;i<=r1-r0;i++){ const c=Math.round(c0+(c1-c0)*i/(r1-r0)); if(g[r0+i][c]==".") g[r0+i][c]="S"; }
+  return g.map(l=>l.join(""));
+}
+function svg(nome, cls="", pal=null){
+  let g, p;
+  if (nome==="shiny"){ g = pikachuVoador(); p = PAL_SHINY; }
+  else if (nome==="ouro"){ g = SPR.pokebola.g; p = PAL_OURO; }
+  else { g = SPR[nome].g; p = pal || SPR[nome].p; }
+  const h = g.length, w = Math.max(...g.map(l=>l.length));
+  let r = "";
+  g.forEach((ln,y)=>[...ln].forEach((ch,x)=>{ if(p[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p[ch]}"/>`; }));
+  return `<svg class="px ${cls}" viewBox="-1 -1 ${w+2} ${h+2}" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+function insignia(cor, emoji){
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27"
+    fill="${cor}" stroke="#333" stroke-width="5"/><polygon points="50,16 79,33 79,67 50,84 21,67 21,33" fill="#fff6"/>
+    <text x="50" y="64" font-size="38" text-anchor="middle">${emoji}</text></svg>`;
+}
+
+/* ================================================================ TEMAS */
+const TEMAS = {
+  interpretacao:{nome:"Interpretação de crônica", ic:"📖", poke:"togepi", pnome:"Togepi"},
+  justifica:{nome:"Sanduíche da resposta", ic:"🥪", poke:"snorlax", pnome:"Snorlax"},   // herdou o Snorlax do antigo tema "fabula"
+  substantivo:{nome:"Substantivo", ic:"🏷️", poke:"bulbasaur", pnome:"Bulbasaur"},
+  adjetivo:{nome:"Adjetivo", ic:"✨", poke:"eevee", pnome:"Eevee"},
+  pronome:{nome:"Pronome", ic:"💬", poke:"squirtle", pnome:"Squirtle"},
+  numeral:{nome:"Numeral", ic:"🔢", poke:"psyduck", pnome:"Psyduck"},
+  verbo:{nome:"Verbo", ic:"🏃", poke:"charmander", pnome:"Charmander"},
+  frase:{nome:"Frase, oração e período", ic:"🧩", poke:"jigglypuff", pnome:"Jigglypuff"},
+};
+const CAPTURA = 10;   // acertos diferentes num tema para capturar o Pokémon dele
+const POR_RODADA = 10;
+const DESAFIO = 50;
+
+/* ================================================================ TEXTOS */
+const TEXTOS = {
+  onibus:["O ônibus das seis (crônica)",
+`[1] Todo dia, às seis da manhã, o ônibus 302 passa lotado pela avenida. Dona Cida sobe com a sacola de pano no braço e procura um cantinho para se segurar. Trabalha como cozinheira num restaurante do centro e leva quase duas horas para chegar.
+[2] Naquela segunda-feira, ela estava diferente. Vestia uma blusa florida, nova, e tinha passado batom. Parecia que ia a um casamento. No colo, apertava um envelope pardo.
+[3] — É hoje, moço — disse ela, quando sentei ao lado. — Saiu o resultado da prova do meu filho. Ele passou no curso técnico. É o primeiro da família!
+[4] Contou que o menino estudava à noite, depois de ajudar na feira, com um caderno emprestado e a luz do poste entrando pela janela. Contou também que ela mesma largou a escola aos doze anos, porque precisou trabalhar.
+[5] — Para nós, que acordamos antes do sol, estudar parece coisa de gente rica. Mas o meu menino mostrou que não é. A gente cansa, mas não desiste.
+[6] Um rapaz de terno, sentado no banco da frente, guardou o celular no bolso. Ninguém mais falou nada até o ponto final. Dona Cida desceu orgulhosíssima, segurando o envelope como quem segura um troféu.`],
+  excursao:["O céu é de todo mundo (crônica)",
+`[1] Na sala do 6º ano, a professora Rita anunciou a excursão para o planetário. A turma explodiu de alegria. Só a Bia continuou quieta, desenhando estrelas na margem do caderno.
+[2] No recreio, a professora perguntou o que tinha acontecido. A menina deu de ombros:
+[3] — Lá em casa, professora, passeio é luxo. Primeiro vem o arroz, depois a conta de luz. Estrela, a gente vê do quintal mesmo.
+[4] A professora ficou calada por um tempo. Depois, contou a história para a diretora, que contou para a cantineira, que contou para o porteiro. Ninguém fez discurso.
+[5] Na semana seguinte, apareceu um envelope na mochila da Bia, com o ingresso e um bilhete: “Da turma toda. Porque o céu é de todo mundo.”
+[6] No dia do passeio, a Bia chegou meia hora antes, de trança feita e tênis branquinho, parecendo que ia receber uma medalha. Lá dentro, quando as luzes se apagaram e o teto se encheu de estrelas, ela apertou a mão da colega do lado e sussurrou: “É ainda mais bonito que o do quintal.”`],
+  vo:["A vó aprendeu (crônica)",
+`[1] Vó Lurdes tem setenta e oito anos e nunca tinha mandado uma mensagem de celular. Dizia que aquilo era “coisa de gente nova”. No aniversário dela, os netos deram um celular de presente, com tela grande e letras gigantes.
+[2] Durante uma semana, a Laura, de onze anos, sentou com a avó todas as tardes. Ensinava devagar: primeiro a ligar, depois a tirar foto, por último a mandar mensagem. A vó errava, ria, apertava o botão errado e começava de novo. A neta foi pacientíssima.
+[3] — Nós, do tempo do rádio, aprendemos mais devagar, filha. Mas a gente aprende.
+[4] No domingo, durante o almoço, o celular de todo mundo apitou ao mesmo tempo. Era uma foto da vó, sorridente, com a mensagem: “Bom dia, família! Agora eu também estou aqui.”
+[5] A mesa ficou em silêncio. O tio Beto, que vivia dizendo que a mãe nunca ia aprender, baixou os olhos e mexeu no arroz. Do outro lado da mesa, a vó parecia uma criança com brinquedo novo.`],
+  tirinha:["Tirinha: o bolo da padaria",
+`🟨 Quadrinho 1 — Léo, olhando a vitrine da padaria:
+“Este bolo de chocolate é o mais gostoso da cidade!”
+🟨 Quadrinho 2 — Nina, desconfiada:
+“Como você sabe? Você nunca comeu.”
+🟨 Quadrinho 3 — Léo, apontando para o próprio nariz:
+“Meu nariz já comeu três pedaços só de cheirar.”`],
+  poema:["O gato do telhado (poema)",
+`Vi um gato no telhado
+pulando de lado a lado.
+Corre, corre, gatinho,
+que a lua quer brincar!
+Depois de tanto correr,
+dormiu todo enroladinho,
+sonhando com o luar.`],
+  pizza:["A pizza voadora (uma história de Elmore)",
+`Sexta-feira à noite, a Nicole pediu uma pizza gigante de calabresa para a família Watterson. Quando o entregador chegou, Gumball e Darwin correram para a porta.
+– Deixa que eu levo! – disse Gumball, pegando a caixa.
+No caminho até a cozinha, porém, ele tropeçou no skate do Darwin. A caixa voou, girou no ar três vezes e caiu de cabeça para baixo no tapete.
+Silêncio total. A Anais cruzou os braços:
+– Bom, pelo menos agora a gente sabe que pizza não voa.
+Gumball levantou a caixa bem devagar. Por milagre, a pizza estava inteirinha, grudada no papelão. O Richard, que já estava de garfo na mão, gritou de alegria:
+– É a primeira vez que a gravidade fica do nosso lado!
+Naquela noite, todos comeram pizza — e o skate do Darwin ganhou um lugar novo: dentro do armário.`],
+};
+
+/* ================================================================ BANCO DE QUESTÕES */
+const BANCO = [];
+function Q(id, tema, pergunta, certa, erradas, explica, texto){ BANCO.push({id,tema,tipo:"mc",pergunta,certa,erradas,explica,texto}); }
+// T = "toque nas palavras": as palavras certas vêm entre [colchetes] na frase.
+function T(id, tema, pergunta, frase, explica){ BANCO.push({id,tema,tipo:"toque",pergunta,frase,explica}); }
+// RP = "Resposta + Porquê": passo 1 a resposta, passo 2 a prova (o "justifique" da prova). Só vale com os dois certos.
+//      {id, tema, pergunta, certa, erradas[], porque, porqueErradas[], explica, texto?, modelo?}
+function RP(o){ BANCO.push(Object.assign({tipo:"rp"}, o)); }
+// DT = "Detetive do trecho": a crônica vira frases tocáveis; ela toca a que PROVA a afirmação.
+//      {id, tema, afirmacao, texto, alvos[] (pedaço único de cada frase que vale), explica}
+function DT(o){ BANCO.push(Object.assign({tipo:"trecho"}, o)); }
+// CR = "Corta-radical": a palavra vem com | onde termina o radical (brinc|ar).
+function CR(id, tema, pergunta, palavra, explica){ BANCO.push({id,tema,tipo:"corte",pergunta,palavra,explica}); }
+// CN = "Este, esse ou aquele?": cena com quem fala, quem ouve e o longe.
+//      {id, tema, fala (com ___), obj (emoji), onde: fala|ouve|longe, formas:[perto de quem fala, de quem ouve, longe], explica}
+function CN(o){ BANCO.push(Object.assign({tipo:"cena"}, o)); }
+
+/* ---------------- SUBSTANTIVO */
+Q("sub01","substantivo","O que é SUBSTANTIVO?","Palavra que dá nome a seres, objetos, lugares e sentimentos",
+  ["Palavra que dá característica a alguém","Palavra que indica ação","Palavra que substitui o nome"],
+  "Substantivo é o NOME de tudo: Pikachu, mesa, Goiânia, alegria. Truque: dá para colocar “o” ou “a” na frente (o lápis, a saudade).");
+T("sub02","substantivo","Toque em TODOS os substantivos:","A [raposa] viu um [cacho] de [uvas] no alto da [parreira].",
+  "Raposa, cacho, uvas e parreira são nomes. “Viu” é verbo; “alto” aqui indica lugar junto com “no”; “a”, “um” são artigos.");
+Q("sub03","substantivo","“Gumball levou o Darwin para passear em Elmore.” Quais são os substantivos PRÓPRIOS?","Gumball, Darwin e Elmore",
+  ["levou e passear","só Elmore","Gumball e passear"],
+  "Próprio = nome ESPECÍFICO de alguém ou de um lugar, sempre com letra MAIÚSCULA. Gumball, Darwin (pessoas) e Elmore (cidade).");
+Q("sub04","substantivo","Qual destes é um substantivo COMUM?","cidade",["Goiânia","Brasil","Manuela"],
+  "Comum = nome geral, de qualquer um da espécie: cidade, menina, país. Goiânia, Brasil e Manuela são próprios (nome de UM só).");
+Q("sub05","substantivo","Qual destes é um substantivo ABSTRATO?","saudade",["pedra","cachorro","mesa"],
+  "Abstrato nomeia sentimento, qualidade, estado ou ação — coisas que dependem de alguém para existir. Saudade só existe dentro de alguém!");
+Q("sub06","substantivo","“A coragem do ratinho salvou o leão.” A palavra “coragem” é substantivo:","abstrato, porque nomeia uma qualidade",
+  ["concreto, porque dá para pegar","próprio, porque é do ratinho","coletivo, porque são vários ratos"],
+  "Coragem é uma qualidade: não existe sozinha, só em quem é corajoso. Por isso é abstrato.");
+Q("sub07","substantivo","Qual destes é um substantivo CONCRETO?","fada",["alegria","medo","beleza"],
+  "Pegadinha! Concreto não é “o que dá para pegar”: é o ser que existe por si mesmo, de verdade ou na imaginação. Fada, saci e Pikachu são concretos.");
+Q("sub08","substantivo","Um grupo de LOBOS é chamado de:","alcateia",["cardume","enxame","rebanho"],
+  "Alcateia = lobos. Cardume = peixes. Enxame = abelhas. Rebanho = gado (bois, ovelhas). São substantivos COLETIVOS.");
+Q("sub09","substantivo","O Darwin viu muitos peixes juntos no aquário: um ___ de peixes.","cardume",["alcateia","matilha","bando"],
+  "Cardume é o coletivo de peixes. Matilha é de cães; bando, de aves.");
+Q("sub10","substantivo","Qual frase tem um substantivo COLETIVO?","A matilha atravessou a rua correndo.",
+  ["O cachorro atravessou a rua.","Dois cães atravessaram a rua.","O cão latiu muito alto."],
+  "Matilha = grupo de cães. Coletivo é uma palavra no singular que já indica um GRUPO.");
+Q("sub11","substantivo","Qual destes é um substantivo COMPOSTO?","guarda-chuva",["chuva","chuveiro","chuvarada"],
+  "Composto = formado por duas (ou mais) palavras: guarda + chuva. Os outros têm uma palavra só.");
+Q("sub12","substantivo","Qual destes substantivos é DERIVADO (nasceu de outra palavra)?","pedreiro",["pedra","flor","mar"],
+  "Pedreiro vem de pedra. Pedra, flor e mar são PRIMITIVOS: não vêm de outra palavra.");
+Q("sub13","substantivo","Qual é o feminino de “leão”?","leoa",["leona","leãa","leôa"],
+  "O leão e a leoa. Igual a: o patrão, a patroa.");
+Q("sub14","substantivo","Qual é o feminino de “cavalo”?","égua",["cavala","cavalinha","potra"],
+  "Alguns femininos são palavras totalmente diferentes: cavalo/égua, bode/cabra, boi/vaca, homem/mulher.");
+Q("sub15","substantivo","Qual é o plural de “pão”?","pães",["pãos","pões","pãoes"],
+  "Palavras em -ão têm 3 plurais diferentes: pão → pães, mão → mãos, leão → leões. Na dúvida, pense em como você fala: “dois pães”.");
+Q("sub16","substantivo","Qual é o plural de “anel”?","anéis",["anels","aneis","anelzes"],
+  "Palavras terminadas em -el trocam por -éis: anel → anéis, papel → papéis, pastel → pastéis.");
+Q("sub17","substantivo","“O cachorrão do vizinho latiu a noite toda.” “Cachorrão” está no grau:","aumentativo",
+  ["diminutivo","normal","superlativo"],
+  "-ÃO indica tamanho grande: aumentativo. -INHO/-ZINHO indica pequeno: diminutivo (cachorrinho).");
+Q("sub18","substantivo","“Que bichinho fofo!” A palavra “bichinho” está no:","diminutivo, mostrando carinho",
+  ["aumentativo","plural","feminino"],
+  "Diminutivo nem sempre é tamanho: muitas vezes mostra carinho. Bichinho, amorzinho, filhinha.");
+T("sub19","substantivo","Toque em TODOS os substantivos:","O [lobo] e o [cordeiro] beberam [água] no mesmo [riacho].",
+  "Lobo, cordeiro, água e riacho são nomes. “Beberam” é verbo e “mesmo” só reforça.");
+Q("sub20","substantivo","“Ninguém percebeu a tristeza do Psyduck.” Quais são os substantivos?","tristeza e Psyduck",
+  ["ninguém e percebeu","percebeu e tristeza","ninguém e Psyduck"],
+  "Tristeza (abstrato: sentimento) e Psyduck (próprio). “Ninguém” é pronome e “percebeu” é verbo.");
+Q("sub21","substantivo","Um grupo de ABELHAS é chamado de:","enxame",["cardume","alcateia","constelação"],
+  "Enxame = abelhas. Constelação = estrelas.");
+Q("sub22","substantivo","Em “o correr da tartaruga”, a palavra “correr” virou:","substantivo, porque ganhou o artigo “o” na frente",
+  ["verbo, como sempre","adjetivo","pronome"],
+  "Truque do artigo: se dá para pôr “o/a” na frente e ela vira um nome, está funcionando como substantivo. O correr, o olhar, o jantar.");
+
+/* ---------------- ADJETIVO (novas; as antigas entram mais abaixo) */
+T("adn01","adjetivo","Toque em TODOS os adjetivos:","A tartaruga [lenta] venceu a lebre [orgulhosa] e [distraída].",
+  "Como era a tartaruga? Lenta. Como era a lebre? Orgulhosa e distraída. Adjetivo responde “como é?”.");
+Q("adn02","adjetivo","“A raposa esperta enganou o corvo vaidoso.” Os adjetivos dão características a:","raposa e corvo",
+  ["enganou e esperta","só à raposa","só ao corvo"],
+  "Esperta → a raposa. Vaidoso → o corvo. O adjetivo sempre se liga a um substantivo.");
+Q("adn03","adjetivo","“O balão azul subiu.” No plural, fica:","Os balões azuis subiram.",
+  ["Os balões azul subiram.","Os balãos azuis subiram.","Os balões azuls subiram."],
+  "Tudo concorda: balão → balões, azul → azuis, subiu → subiram.");
+Q("adn04","adjetivo","“O leão feroz rugiu.” Passando para o feminino:","A leoa feroz rugiu.",
+  ["A leoa ferona rugiu.","A leoa feroza rugiu.","A leão feroz rugiu."],
+  "Feroz é UNIFORME: a mesma forma no masculino e no feminino. Só o substantivo muda (leão → leoa).");
+Q("adn05","adjetivo","“O Charmander é mais quente que o Squirtle.” Qual é o grau do adjetivo?","Comparativo de superioridade",
+  ["Comparativo de igualdade","Superlativo absoluto sintético","Comparativo de inferioridade"],
+  "MAIS ... QUE compara dois e diz que um tem MAIS da qualidade: superioridade.");
+Q("adn06","adjetivo","“A lebre era muito rápida.” Em uma palavra só (superlativo sintético):","rapidíssima",["rapidona","mais rápida","rapidinha"],
+  "Superlativo absoluto SINTÉTICO = uma palavra só com -íssimo/-íssima.");
+Q("adn07","adjetivo","“A luz do sol entrou pela janela.” A locução “do sol” vira o adjetivo:","solar",["solado","ensolarado","sólido"],
+  "Luz do sol = luz solar. Igual a: energia solar, sistema solar.");
+Q("adn08","adjetivo","“Amor de mãe” pode virar:","amor materno",["amor maternal da mãe","amor mãezal","amor paterno"],
+  "De mãe = materno. De pai = paterno. De irmão = fraterno.");
+Q("adn09","adjetivo","Quem nasce na CIDADE de São Paulo é:","paulistano",["paulista","são-paulense","paulino"],
+  "Cidade de São Paulo → paulistano. Estado de São Paulo → paulista. Esses adjetivos se chamam pátrios.");
+Q("adn10","adjetivo","Em qual frase “velho” é SUBSTANTIVO (um nome), e não adjetivo?","O velho contou uma história.",
+  ["O cachorro velho dormia.","Meu tênis está velho.","Que livro velho!"],
+  "Com o artigo “o” na frente e sem outro nome junto, “velho” virou o próprio nome da pessoa. Nas outras, ele caracteriza cachorro, tênis e livro.");
+Q("adn11","adjetivo","“O leão, que era orgulhosíssimo, riu do ratinho.” O grau de “orgulhosíssimo” é:","superlativo absoluto sintético",
+  ["superlativo absoluto analítico","comparativo de superioridade","superlativo relativo"],
+  "Uma palavra só com -íssimo = sintético. Se fosse “muito orgulhoso” (duas palavras), seria analítico.");
+
+/* ---------------- PRONOME (novas) */
+Q("prn01","pronome","“A raposa viu as uvas e quis pegá-las.” O pronome “las” substitui:","as uvas",["a raposa","a parreira","o cacho de bananas"],
+  "Quem a raposa quis pegar? As uvas. O pronome evita repetir: “quis pegar as uvas”.");
+T("prn02","pronome","Toque em TODOS os pronomes:","[Eu] emprestei o [meu] lápis para [ela].",
+  "Eu (pessoal reto), meu (possessivo) e ela (pessoal reto). Lápis é substantivo; emprestei é verbo.");
+Q("prn03","pronome","O ratinho disse ao leão: “Um dia eu vou ajudar o SENHOR.” “Senhor” aqui é pronome:","de tratamento",
+  ["possessivo","demonstrativo","interrogativo"],
+  "O ratinho fala com respeito: senhor, senhora, você, Vossa Majestade são pronomes de TRATAMENTO.");
+Q("prn04","pronome","“Ninguém ajudou a cigarra no inverno.” “Ninguém” é pronome:","indefinido",["pessoal","possessivo","relativo"],
+  "Ninguém não diz QUEM exatamente: é vago, indefinido. Igual a alguém, nenhum, todo, algum.");
+Q("prn05","pronome","“A formiga, que trabalhou o verão todo, tinha comida.” O “que” retoma:","a formiga",["o verão","a comida","o trabalho"],
+  "Quem trabalhou o verão todo? A formiga. O pronome RELATIVO retoma uma palavra que veio antes.");
+Q("prn06","pronome","Qual é a melhor forma de evitar a repetição? “O leão rugiu. O leão estava preso na rede.”","O leão rugiu. Ele estava preso na rede.",
+  ["O leão rugiu. Isso estava preso na rede.","O leão rugiu. Seu estava preso na rede.","O leão rugiu. Alguém estava preso na rede."],
+  "“Ele” substitui “o leão” sem mudar o sentido. “Alguém” deixaria vago, e “isso” e “seu” não funcionam ali.");
+Q("prn07","pronome","A Anais quer ir junto com o Gumball: “Eu vou ___!” (com + você)","com você",["com tigo","consigo","comigo"],
+  "Com quem? Com você. “Comigo” = com eu (mim). Cuidado: “consigo” é com ele mesmo.");
+Q("prn08","pronome","“Vem ___, Darwin!” (com + eu)","comigo",["com eu","com mim","consigo"],
+  "Com + mim = comigo. Nunca “com eu”.");
+Q("prn09","pronome","“Qual história você prefere?” “Qual” é pronome:","interrogativo",["possessivo","demonstrativo","de tratamento"],
+  "Qual, quem, que, quanto fazem PERGUNTAS: interrogativos.");
+Q("prn10","pronome","Em qual frase há um pronome POSSESSIVO?","Nossa turma ganhou o campeonato.",
+  ["Ela ganhou o campeonato.","Alguém ganhou o campeonato.","Quem ganhou o campeonato?"],
+  "Nossa = a turma é NOSSA (posse). Ela = pessoal; alguém = indefinido; quem = interrogativo.");
+T("prn11","pronome","Toque em TODOS os pronomes:","[Nós] vimos [aquele] gavião e [ninguém] saiu do buraco.",
+  "Nós (pessoal), aquele (demonstrativo: lá longe) e ninguém (indefinido).");
+
+/* ---------------- NUMERAL */
+Q("num01","numeral","O que é NUMERAL?","Palavra que indica quantidade, ordem, multiplicação ou fração",
+  ["Palavra que indica ação","Palavra que dá qualidade","Qualquer palavra escrita com algarismos"],
+  "Numeral conta (três), ordena (terceiro), multiplica (triplo) ou divide (um terço).");
+Q("num02","numeral","“O Ash tem seis Pokémon no time.” “Seis” é numeral:","cardinal",["ordinal","multiplicativo","fracionário"],
+  "CARDINAL = quantidade: um, dois, seis, cem.");
+Q("num03","numeral","“O Pikachu chegou em primeiro lugar.” “Primeiro” é numeral:","ordinal",["cardinal","multiplicativo","fracionário"],
+  "ORDINAL = ordem, posição numa fila: primeiro, segundo, décimo.");
+Q("num04","numeral","“O Snorlax come o dobro do que o Pikachu come.” “Dobro” é numeral:","multiplicativo",["fracionário","ordinal","cardinal"],
+  "MULTIPLICATIVO = quantas vezes: dobro (×2), triplo (×3), quádruplo (×4).");
+Q("num05","numeral","“A Manu comeu metade da pizza.” “Metade” é numeral:","fracionário",["multiplicativo","ordinal","cardinal"],
+  "FRACIONÁRIO = parte de algo: metade, um terço, um quarto.");
+Q("num06","numeral","Qual é o numeral ORDINAL de 10?","décimo",["dezena","dez vezes","décuplo"],
+  "Décimo = 10º. Dezena é um grupo de 10; décuplo é 10 vezes mais.");
+Q("num07","numeral","Qual é o numeral ORDINAL de 20?","vigésimo",["vintésimo","vinteno","vigentésimo"],
+  "20º = vigésimo. 30º = trigésimo. 100º = centésimo.");
+Q("num08","numeral","Qual destes é numeral MULTIPLICATIVO?","triplo",["terceiro","três","terço"],
+  "Terceiro (ordinal), três (cardinal), terço (fracionário), triplo (multiplicativo). Mesma família, funções diferentes!");
+T("num09","numeral","Toque em TODOS os numerais:","O [primeiro] porquinho trabalhou [duas] horas; o [terceiro] trabalhou o [dobro].",
+  "Primeiro e terceiro (ordinais), duas (cardinal) e dobro (multiplicativo).");
+Q("num10","numeral","“Comprei uma dúzia de ovos.” A palavra “dúzia” indica:","um grupo exato de 12 (numeral coletivo)",
+  ["uma quantidade qualquer","a ordem dos ovos","a metade dos ovos"],
+  "Dúzia (12), dezena (10), centena (100), par (2): indicam um grupo EXATO. Alguns livros chamam de numeral coletivo.");
+Q("num11","numeral","Como se lê “Dom Pedro II”?","Dom Pedro Segundo",["Dom Pedro Dois","Dom Pedro Duplo","Dom Pedro Dobro"],
+  "Para reis e papas, até o 10 se lê como ORDINAL: Pedro Segundo, João Sexto.");
+Q("num12","numeral","Como se escreve 50 por extenso?","cinquenta",["cincoenta","sinquenta","cincuenta"],
+  "Cinquenta, com QU. Não existe “cincoenta”, mesmo vindo de cinco.");
+Q("num13","numeral","Em qual frase a palavra “um” é NUMERAL (indica quantidade)?","Eu pedi um pastel, e não dois.",
+  ["Era uma vez um lobo.","Vi um cachorro na rua.","Um dia eu viajo para o Japão."],
+  "Quando “um” contrasta com dois, três... está contando: numeral. Nas outras, é artigo (só apresenta o nome).");
+Q("num14","numeral","Como se escreve a fração 1/4 por extenso?","um quarto",["um quatro","um quarteto","um quádruplo"],
+  "1/2 = meio (metade), 1/3 = um terço, 1/4 = um quarto.");
+Q("num15","numeral","“O Gumball comeu o quádruplo de biscoitos do Darwin.” Quantas vezes mais?","4 vezes mais",
+  ["4 biscoitos","um quarto dos biscoitos","o quarto biscoito"],
+  "Quádruplo = multiplicar por 4. Se o Darwin comeu 2, o Gumball comeu 8!");
+Q("num16","numeral","Qual é o ordinal de 100?","centésimo",["centeno","cêntuplo","centena"],
+  "100º = centésimo. Cêntuplo seria 100 vezes; centena, um grupo de 100.");
+Q("num17","numeral","No texto, “girou no ar três vezes” e “É a primeira vez”. Os numerais são, nessa ordem:","cardinal e ordinal",
+  ["ordinal e cardinal","multiplicativo e fracionário","os dois cardinais"],
+  "Três = quantidade (cardinal). Primeira = ordem (ordinal).","pizza");
+Q("num18","numeral","“A Anais ficou em ___ lugar no concurso.” (posição 2)","segundo",["dois","dobro","meio"],
+  "Posição numa classificação = ordinal: primeiro, segundo, terceiro.");
+
+/* ---------------- VERBO */
+Q("ver01","verbo","O que é VERBO?","Palavra que indica ação, estado ou fenômeno da natureza, situando no tempo",
+  ["Palavra que dá nome às coisas","Palavra que indica quantidade","Palavra que dá qualidade ao nome"],
+  "Verbo: ação (correr), estado (estar, ser, ficar) ou fenômeno da natureza (chover, ventar). E ele muda conforme o tempo: corri, corro, correrei.");
+T("ver02","verbo","Toque em TODOS os verbos:","A tartaruga [acordou] cedo, [caminhou] devagar e [venceu] a corrida.",
+  "Acordou, caminhou, venceu: ações no passado. “Corrida” parece verbo, mas é substantivo (a corrida).");
+Q("ver03","verbo","“Choveu muito ontem.” O verbo indica:","fenômeno da natureza",["ação de uma pessoa","estado","quantidade"],
+  "Chover, ventar, trovejar, nevar, amanhecer: fenômenos da natureza. Ninguém “faz” a chuva.");
+Q("ver04","verbo","“O Psyduck está confuso.” O verbo “está” indica:","estado",["ação","fenômeno da natureza","lugar"],
+  "Ser, estar, ficar, parecer, continuar: verbos de ESTADO. O Psyduck não está fazendo nada, está DE UM JEITO.");
+Q("ver05","verbo","Qual é o INFINITIVO (o “nome” do verbo) de “corremos”?","correr",["corrida","corre","corremos"],
+  "Infinitivo é como o verbo aparece no dicionário, terminado em -AR, -ER ou -IR: correr.");
+Q("ver06","verbo","O verbo “cantar” é da:","1ª conjugação (-AR)",["2ª conjugação (-ER)","3ª conjugação (-IR)","4ª conjugação"],
+  "-AR = 1ª (cantar, pular). -ER = 2ª (vender, correr). -IR = 3ª (partir, sorrir).");
+Q("ver07","verbo","O verbo “partir” é da:","3ª conjugação (-IR)",["1ª conjugação (-AR)","2ª conjugação (-ER)","não tem conjugação"],
+  "Termina em -IR: 3ª conjugação.");
+Q("ver08","verbo","Pegadinha: o verbo “pôr” é da:","2ª conjugação",["1ª conjugação","3ª conjugação","nenhuma, é irregular sem grupo"],
+  "Pôr vem do português antigo “poer” (terminado em -ER). Por isso é da 2ª. Compor, repor e dispor também.");
+Q("ver09","verbo","“Ontem o leão caiu na rede.” O verbo está no:","pretérito (passado)",["presente","futuro","infinitivo"],
+  "A pista é “ontem”: já aconteceu. Pretérito = passado.");
+Q("ver10","verbo","“Amanhã a cigarra cantará na festa.” O verbo está no:","futuro",["presente","pretérito","imperativo"],
+  "Cantará = vai cantar. Ainda não aconteceu: futuro.");
+Q("ver11","verbo","“Agora o Snorlax dorme no meio da estrada.” O verbo está no:","presente",["pretérito","futuro","infinitivo"],
+  "Agora = presente. Está acontecendo.");
+Q("ver12","verbo","“Nós estudamos para a prova.” O verbo está na:","1ª pessoa do plural",["1ª pessoa do singular","3ª pessoa do plural","2ª pessoa do singular"],
+  "Nós = 1ª pessoa (quem fala) no plural (mais de um).");
+Q("ver13","verbo","“Eles brincam no parque.” O verbo está na:","3ª pessoa do plural",["1ª pessoa do plural","3ª pessoa do singular","2ª pessoa do plural"],
+  "Eles = 3ª pessoa (de quem se fala), plural.");
+T("ver14","verbo","Toque em TODOS os verbos:","Ontem eu [joguei] bola e hoje [estou] cansada.",
+  "Joguei (ação, passado) e estou (estado, presente). “Ontem” e “hoje” só indicam o tempo; “bola” é substantivo.");
+Q("ver15","verbo","Qual destas palavras NÃO é verbo?","corrida",["correu","corria","correrá"],
+  "Corrida é substantivo (a corrida). As outras são o verbo correr em tempos diferentes.");
+Q("ver16","verbo","“As formigas ___ o dia todo.”","trabalharam",["trabalhou","trabalhei","trabalhamos"],
+  "O verbo concorda com quem faz a ação: AS FORMIGAS (elas, plural) → trabalharam.");
+Q("ver17","verbo","“Leia a crônica com atenção!” O verbo está no modo:","imperativo (ordem, pedido ou conselho)",
+  ["indicativo (certeza)","subjuntivo (dúvida, desejo)","infinitivo"],
+  "Imperativo é o modo de mandar, pedir ou aconselhar: leia, faça, venha.");
+Q("ver18","verbo","“Talvez a lebre acorde a tempo.” O verbo “acorde” está no modo:","subjuntivo (dúvida, possibilidade)",
+  ["indicativo (certeza)","imperativo (ordem)","infinitivo"],
+  "“Talvez” traz dúvida: subjuntivo. Se fosse certeza seria “a lebre acordou” (indicativo).");
+Q("ver19","verbo","“Os ratos fizeram uma reunião.” Passando o verbo para o PRESENTE:","Os ratos fazem uma reunião.",
+  ["Os ratos faz uma reunião.","Os ratos farão uma reunião.","Os ratos fazia uma reunião."],
+  "Presente, 3ª pessoa do plural: eles FAZEM. Farão é futuro.");
+Q("ver20","verbo","“O lobo vai comer o cordeiro.” “Vai comer” é:","uma locução verbal (dois verbos valendo por um)",
+  ["dois verbos com sentidos separados","um substantivo","um verbo e um adjetivo"],
+  "Locução verbal = verbo auxiliar + verbo principal: vai comer, está correndo, pode ajudar. Juntos, contam como UM.");
+Q("ver21","verbo","“A cigarra ___ o verão inteiro.” (cantar, no passado)","cantou",["canta","cantará","cantando"],
+  "Passado, 3ª pessoa do singular (ela): cantou.");
+Q("ver22","verbo","No texto, qual palavra é verbo?","tropeçou",["entregador","gigante","cozinha"],
+  "Tropeçou = ação. Entregador e cozinha são substantivos; gigante é adjetivo.","pizza");
+
+/* ---------------- FRASE, ORAÇÃO E PERÍODO */
+Q("fra01","frase","O que é FRASE?","Todo enunciado com sentido completo, com ou sem verbo",
+  ["Só um enunciado com verbo","Uma palavra sozinha, sem sentido","Um texto com vários parágrafos"],
+  "Frase é qualquer coisa que comunica algo completo: “Socorro!”, “Bom dia!”, “O leão dormia.”");
+Q("fra02","frase","“Socorro!” é:","uma frase nominal (frase sem verbo)",["uma oração","um período composto","não é frase"],
+  "Comunica tudo (alguém precisa de ajuda) sem ter verbo: frase nominal.");
+Q("fra03","frase","O que é ORAÇÃO?","Enunciado organizado em torno de um verbo (ou locução verbal)",
+  ["Qualquer frase, com ou sem verbo","Uma reza","Um parágrafo inteiro"],
+  "Oração SEMPRE tem verbo. Sem verbo, pode até ser frase, mas não é oração.");
+Q("fra04","frase","Qual é o truque para contar quantas ORAÇÕES há num período?","Contar os verbos (locução verbal conta como um)",
+  ["Contar as vírgulas","Contar as palavras","Contar os substantivos"],
+  "Um verbo = uma oração. “Vai comer” (locução) vale um só.");
+Q("fra05","frase","“A raposa olhou as uvas e foi embora.” Quantas orações?","2",["1","3","4"],
+  "Verbos: OLHOU e FOI. Dois verbos = duas orações.");
+Q("fra06","frase","“O leão dormia.” Isso é um período:","simples (uma oração)",["composto (duas orações)","nominal","sem oração"],
+  "Um verbo só (dormia) = uma oração = período SIMPLES.");
+Q("fra07","frase","“O ratinho roeu a corda e o leão ficou livre.” Isso é um período:","composto, porque tem dois verbos",
+  ["simples, porque tem um ponto-final","nominal, porque não tem verbo","simples, porque fala do leão"],
+  "Roeu + ficou = 2 orações = período COMPOSTO.");
+Q("fra08","frase","“O lobo vai comer o cordeiro.” Quantas orações?","1",["2","3","nenhuma"],
+  "Pegadinha! “Vai comer” é locução verbal: dois verbos valendo por um. Uma oração só.");
+Q("fra09","frase","O que é PERÍODO?","Frase formada por uma ou mais orações, terminada em pontuação final",
+  ["Um tempo de aula","Uma frase sem verbo","Um parágrafo com título"],
+  "Período começa com maiúscula e termina com ponto (. ! ? ...). Pode ter uma oração (simples) ou mais (composto).");
+Q("fra10","frase","Qual destas é FRASE, mas NÃO é oração?","Que susto!",["O gavião voou.","Ela correu.","Choveu."],
+  "“Que susto!” comunica, mas não tem verbo. As outras têm verbo: são orações.");
+Q("fra11","frase","Qual é um período COMPOSTO?","Gumball acordou, tomou café e correu para a escola.",
+  ["Gumball acordou cedo.","Que manhã bonita!","Gumball está atrasado para a escola."],
+  "Acordou, tomou, correu: três verbos, três orações. Período composto.");
+Q("fra12","frase","Quantas orações há em “Gumball acordou, tomou café e correu para a escola.”?","3",["1","2","4"],
+  "Conte os verbos: acordou (1), tomou (2), correu (3).");
+Q("fra13","frase","“Silêncio na sala!” é:","frase nominal",["oração","período composto","não é frase"],
+  "Tem sentido (é uma ordem), mas não tem verbo: frase nominal.");
+T("fra14","frase","Toque nos VERBOS para descobrir quantas orações há:","Quando a chuva [chegou], a cigarra [bateu] na porta da formiga.",
+  "Chegou e bateu: 2 verbos = 2 orações = período composto.");
+Q("fra15","frase","“Você viu o meu controle?” é uma frase:","interrogativa",["exclamativa","imperativa","declarativa"],
+  "Faz uma pergunta e termina com “?”: interrogativa.");
+Q("fra16","frase","“Que história engraçada!” é uma frase:","exclamativa",["interrogativa","declarativa","imperativa"],
+  "Mostra emoção (surpresa, alegria) e termina com “!”: exclamativa.");
+Q("fra17","frase","“Feche a porta, por favor.” é uma frase:","imperativa",["interrogativa","exclamativa","declarativa"],
+  "Dá uma ordem ou faz um pedido: imperativa.");
+Q("fra18","frase","“O Darwin não gosta de pizza fria.” é uma frase:","declarativa negativa",
+  ["declarativa afirmativa","interrogativa","exclamativa"],
+  "Informa algo (declarativa) e tem “não” (negativa).");
+Q("fra19","frase","Qual destas NÃO é oração?","Bom dia, turma!",["A turma chegou.","Eu estudo.","Ventou forte."],
+  "Sem verbo, não é oração. “Bom dia, turma!” é frase nominal.");
+Q("fra20","frase","“A Bia ficou quieta, mas depois sorriu para a professora.” O período é:","composto, com 2 orações",
+  ["simples, com 1 oração","composto, com 3 orações","nominal"],
+  "Ficou e sorriu: 2 verbos, 2 orações.");
+
+/* ---------------- SANDUÍCHE DA RESPOSTA (justificar) — 08/12/2026: substitui o tema fábula */
+Q("san01","justifica","O que é o **sanduíche da resposta**?","Começar com as palavras da pergunta, dar a resposta e provar com um porquê ou um trecho",
+  ["Responder com uma palavra só, bem rápido","Copiar a pergunta inteira e parar","Escrever tudo o que lembra do texto"],
+  "🍞 Pão de cima = as palavras da pergunta. 🧀 Recheio = a resposta. 🍞 Pão de baixo = a prova (“porque...” ou um trecho entre aspas).");
+Q("san02","justifica","Pergunta: “Por que a Bia ficou quieta?” Qual resposta é um **sanduíche completo**?",
+  "A Bia ficou quieta porque a família não tinha dinheiro para o passeio, como mostra o trecho “passeio é luxo”.",
+  ["Porque sim.","Ela ficou quieta.","Dinheiro."],
+  "Só a primeira tem as três camadas: começa com a pergunta (“A Bia ficou quieta”), responde (falta de dinheiro) e prova (o trecho entre aspas).","excursao");
+Q("san03","justifica","Quando a pergunta diz **“Justifique”**, você precisa:","explicar o porquê, com uma pista da gramática ou um trecho do texto",
+  ["escrever só “sim” ou “não”","repetir a resposta com outras palavras","copiar a pergunta inteira"],
+  "Justificar = **provar**. Sem o porquê, a professora não sabe se você entendeu ou chutou, e a questão vale só metade.");
+Q("san04","justifica","A pergunta tem **duas partes**: “O que a fala revela? Identifique um trecho que confirma.” O que fazer?",
+  "Responder as duas: (1) o que a fala revela e (2) o trecho, copiado entre aspas",
+  ["Responder só a primeira parte","Responder só a segunda parte","Fazer um resumo do texto"],
+  "Pergunta com duas partes = duas respostas. Truque: numere os pedidos (1 e 2) e marque ✔ em cada um antes de entregar.");
+Q("san05","justifica","Como mostrar um **trecho do texto** na resposta?","Copiando as palavras exatas, entre aspas",
+  ["Contando a história com outras palavras","Escrevendo só o número da linha","Desenhando a cena"],
+  "Trecho = pedaço copiado igualzinho, entre aspas: “passeio é luxo”. Com outras palavras vira resumo, e resumo não prova nada.");
+Q("san06","justifica","Para a pergunta “Qual das frases é nominal?”, qual é um bom **pão de cima** (o começo)?","“A frase nominal é a...”",
+  ["“Porque...”","“Sim.”","“Eu acho que talvez...”"],
+  "Comece com as palavras da própria pergunta. Assim a resposta nunca fica solta: “A frase nominal é a II, porque não tem verbo.”");
+RP({id:"jsb01", tema:"justifica", pergunta:"“A vovó fez macarrão para **o jantar**.” A palavra **jantar** é verbo ou substantivo?",
+  certa:"Substantivo", erradas:["Verbo"],
+  porque:"Porque vem depois do artigo “o” e dá nome à refeição", porqueErradas:["Porque termina em -ar, igual a cantar","Porque indica uma ação"],
+  explica:"Terminar em **-ar** não garante que é verbo! Teste do artigo: tem “o/a” na frente e dá nome? É substantivo. Dá até para trocar por “a janta”.",
+  modelo:"A palavra “jantar” é substantivo, porque vem depois do artigo “o” e dá nome à refeição."});
+RP({id:"jsb02", tema:"justifica", pergunta:"“Vamos **jantar** cedo hoje.” A palavra **jantar** é verbo ou substantivo?",
+  certa:"Verbo", erradas:["Substantivo"],
+  porque:"Porque indica a ação de comer à noite e não tem artigo na frente", porqueErradas:["Porque vem depois do artigo “o”","Porque dá nome a uma refeição"],
+  explica:"Aqui é **ação**: dá para trocar por “comer”. Sem artigo e com cara de ação = verbo. A mesma palavra muda de classe conforme a frase!",
+  modelo:"A palavra “jantar” é verbo, porque indica a ação de comer à noite e não vem com artigo."});
+RP({id:"jsb03", tema:"justifica", pergunta:"“**O olhar** da menina dizia tudo.” A palavra **olhar** é verbo ou substantivo?",
+  certa:"Substantivo", erradas:["Verbo"],
+  porque:"Porque vem com o artigo “o” e dá nome ao jeito de olhar", porqueErradas:["Porque termina em -ar","Porque a menina está olhando"],
+  explica:"“**O** olhar” = o jeito de olhar, um nome. Igual a: o jantar, o andar, o sorrir.",
+  modelo:"A palavra “olhar” é substantivo, porque vem com o artigo “o” e dá nome ao jeito de olhar da menina."});
+RP({id:"jdm01", tema:"justifica", pergunta:"Uma menina segura a xícara e diz: “**Este** café aqui está uma delícia!” O uso de **este** está correto?",
+  certa:"Sim, está correto", erradas:["Não, está errado"],
+  porque:"Porque o café está na mão de quem fala, e “este” indica o que está perto de quem fala (o “aqui” confirma)",
+  porqueErradas:["Porque o café está perto de quem ouve","Porque “este” serve para coisas longe dos dois"],
+  explica:"**ESTE = AQUI** (comigo). Se a coisa está na mão de quem fala, “este” está certíssimo. O “aqui” é a pista de ouro.",
+  modelo:"Sim, o uso de “este” está correto, porque o café está perto de quem fala, como mostra a palavra “aqui”."});
+RP({id:"jdm02", tema:"justifica", pergunta:"A amiga aponta para a xícara do outro lado da mesa: “**Esse** café aí com você é brasileiro?” Está correto?",
+  certa:"Sim, está correto", erradas:["Não, está errado"],
+  porque:"Porque o café está perto de quem ouve, e “esse” indica o que está perto de quem ouve (o “aí” confirma)",
+  porqueErradas:["Porque o café está na mão de quem fala","Porque o café está muito longe dos dois"],
+  explica:"**ESSE = AÍ** (com você). Quem fala aponta para o café da outra pessoa: perto de quem ouve.",
+  modelo:"Sim, o uso de “esse” está correto, porque o café está perto de quem ouve, como mostra a palavra “aí”."});
+RP({id:"jlc01", tema:"justifica", pergunta:"Em “o bolo **mais gostoso**”, a expressão “mais gostoso” é uma **locução adjetiva**?",
+  certa:"Não", erradas:["Sim"],
+  porque:"Porque locução adjetiva é preposição + substantivo (como “de chocolate”); “mais gostoso” é o adjetivo com “mais”",
+  porqueErradas:["Porque tem duas palavras","Porque fala de um bolo"],
+  explica:"Ter duas palavras não basta! Locução adjetiva começa com **preposição** (de, em, com, sem) + **substantivo**: bolo DE CHOCOLATE. “Mais gostoso” é o adjetivo gostoso com grau.",
+  modelo:"Não, “mais gostoso” não é locução adjetiva, porque é o adjetivo “gostoso” com a palavra “mais”; uma locução adjetiva seria, por exemplo, “de chocolate”."});
+RP({id:"jlc02", tema:"justifica", pergunta:"Em “dia **de chuva**”, a expressão “de chuva” é:",
+  certa:"Locução adjetiva", erradas:["Adjetivo","Verbo"],
+  porque:"Porque é preposição (de) + substantivo (chuva) dando característica ao dia, o mesmo que “chuvoso”",
+  porqueErradas:["Porque indica uma ação da chuva","Porque é uma palavra só"],
+  explica:"de + chuva = locução adjetiva. Vira uma palavra só: dia **chuvoso** (adjetivo).",
+  modelo:"“De chuva” é locução adjetiva, porque é formada por preposição e substantivo e caracteriza o dia, como o adjetivo “chuvoso”."});
+RP({id:"jfr01", tema:"justifica", pergunta:"“**Que dia lindo!**” é frase nominal ou verbal?",
+  certa:"Nominal", erradas:["Verbal"],
+  porque:"Porque não tem verbo", porqueErradas:["Porque tem ponto de exclamação","Porque é uma frase curta"],
+  explica:"Frase nominal = **sem verbo**. Tamanho e pontuação não decidem nada: procure o verbo!",
+  modelo:"A frase “Que dia lindo!” é nominal, porque não tem verbo."});
+RP({id:"jpe01", tema:"justifica", pergunta:"“A menina **chegou** cedo.” É período simples ou composto?",
+  certa:"Simples", erradas:["Composto"],
+  porque:"Porque tem um verbo só (chegou), então tem uma oração só", porqueErradas:["Porque é uma frase curta","Porque termina com ponto-final"],
+  explica:"Conte os verbos: 1 verbo = 1 oração = período **simples**.",
+  modelo:"É período simples, porque tem apenas um verbo, “chegou”, ou seja, uma oração."});
+RP({id:"jrg01", tema:"justifica", pergunta:"O verbo **dar** é regular ou irregular?",
+  certa:"Irregular", erradas:["Regular"],
+  porque:"Porque no presente fica “eu dou”, e não segue o modelo de “cantar → eu canto”",
+  porqueErradas:["Porque termina em -ar","Porque é um verbo curto"],
+  explica:"Teste do **eu**: conjugue no presente e compare com o modelo. cantar → eu canto (regular). dar → eu **dou** (fugiu do modelo) = irregular.",
+  modelo:"O verbo “dar” é irregular, porque na primeira pessoa do presente fica “eu dou” e não segue o modelo dos verbos regulares."});
+RP({id:"jrg02", tema:"justifica", pergunta:"O verbo **estudar** é regular ou irregular?",
+  certa:"Regular", erradas:["Irregular"],
+  porque:"Porque segue o modelo: eu estudo, eu estudei, eu estudarei, e o radical estud- não muda",
+  porqueErradas:["Porque é um verbo de escola","Porque todo verbo terminado em -ar é regular"],
+  explica:"Cuidado: nem todo verbo em -ar é regular (dar é irregular!). O que decide é **seguir o modelo** quando conjuga.",
+  modelo:"O verbo “estudar” é regular, porque segue o modelo de conjugação sem mudar o radical: eu estudo, eu estudei."});
+RP({id:"jfn01", tema:"justifica", texto:"poema", pergunta:"No poema, em “sonhando com o luar”, a palavra **sonhando** está em qual forma nominal?",
+  certa:"Gerúndio", erradas:["Infinitivo","Particípio"],
+  porque:"Porque termina em -ndo e mostra a ação acontecendo", porqueErradas:["Porque é o superlativo do verbo sonhar","Porque termina em -r"],
+  explica:"Gerúndio = **-ndo** (brincando, correndo, sonhando). Superlativo (-íssimo) é de **adjetivo**, nunca de verbo!",
+  modelo:"A palavra “sonhando” está no gerúndio, porque termina em -ndo e indica uma ação em andamento."});
+RP({id:"jfn02", tema:"justifica", pergunta:"“**Estudar**, **vender** e **partir**” têm algo em comum. O quê?",
+  certa:"Estão no infinitivo", erradas:["Estão no gerúndio","Estão no passado"],
+  porque:"Porque terminam em -r e são o “nome” do verbo, sem dizer quem faz nem quando",
+  porqueErradas:["Porque terminam em -ndo","Porque são todos da 1ª conjugação"],
+  explica:"Infinitivo é uma **forma nominal**: termina em **-r** (ar, er, ir). Repare: são de conjugações diferentes, e mesmo assim estão no infinitivo.",
+  modelo:"Os verbos “estudar”, “vender” e “partir” estão no infinitivo, uma forma nominal, porque terminam em -r e não indicam pessoa nem tempo."});
+RP({id:"jtx01", tema:"justifica", texto:"onibus", pergunta:"Dona Cida desceu “**orgulhosíssima**”. Por que o autor usou o superlativo?",
+  certa:"Para mostrar que o orgulho dela estava no grau máximo", erradas:["Para mostrar que ela estava cansada","Para dizer que ela era rica"],
+  porque:"Porque o filho foi o primeiro da família a passar no curso técnico", porqueErradas:["Porque ela desceu no ponto final","Porque o rapaz guardou o celular"],
+  explica:"**-íssimo** = sentimento lá no topo. Na resposta, diga QUAL sentimento e POR QUE ele ficou tão grande.",
+  modelo:"O autor usou o superlativo “orgulhosíssima” para mostrar que o orgulho de Dona Cida era enorme, porque o filho dela foi o primeiro da família a passar no curso técnico."});
+RP({id:"jtx02", tema:"justifica", texto:"onibus", pergunta:"O que a fala “A gente cansa, mas não desiste” **revela** sobre Dona Cida? **Identifique** um trecho que confirma.",
+  certa:"Que ela é forte e persistente", erradas:["Que ela é preguiçosa","Que ela está sem esperança"],
+  porque:"“Trabalha como cozinheira num restaurante do centro e leva quase duas horas para chegar.”",
+  porqueErradas:["“Vestia uma blusa florida, nova, e tinha passado batom.”","“Um rapaz de terno, sentado no banco da frente, guardou o celular no bolso.”"],
+  explica:"Pergunta com **duas partes**! Parte 1: o que a fala revela (força, persistência). Parte 2: o trecho que mostra a vida dura que ela enfrenta sem desistir.",
+  modelo:"A fala revela que Dona Cida é forte e persistente, pois enfrenta uma rotina pesada sem desistir, como no trecho “Trabalha como cozinheira num restaurante do centro e leva quase duas horas para chegar”."});
+RP({id:"jtx03", tema:"justifica", texto:"excursao", pergunta:"Que ideia a comparação “parecendo que ia receber uma **medalha**” transmite?",
+  certa:"Que a Bia estava muito feliz e orgulhosa", erradas:["Que a Bia ia ganhar uma medalha de verdade","Que a Bia estava só bem vestida"],
+  porque:"Porque ir ao passeio era uma conquista que parecia impossível para ela", porqueErradas:["Porque o planetário dá medalhas","Porque ela usava tênis branco"],
+  explica:"Comparação (“parecia que...”) mostra **sentimento**. Falar só da roupa é resposta pela metade.",
+  modelo:"A comparação mostra que a Bia estava muito feliz e orgulhosa, porque ir ao passeio era uma conquista que parecia impossível para ela."});
+RP({id:"jtx04", tema:"justifica", texto:"vo", pergunta:"**Explique** por que a mesa ficou em silêncio.",
+  certa:"Todos ficaram surpresos e emocionados", erradas:["Todos estavam com fome","Ninguém viu a mensagem"],
+  porque:"Porque quase ninguém acreditava que a vó fosse aprender, e ela mandou a mensagem sozinha", porqueErradas:["Porque o arroz estava frio","Porque o celular estava sem bateria"],
+  explica:"Silêncio depois de uma surpresa = as pessoas estão **pensando**. O tio Beto, que duvidava, ficou até sem graça.",
+  modelo:"A mesa ficou em silêncio porque todos ficaram surpresos e emocionados: quase ninguém acreditava que a vó fosse aprender, e ela mandou a mensagem sozinha."});
+RP({id:"jtx05", tema:"justifica", texto:"vo", pergunta:"A neta foi “**pacientíssima**”. O que justifica o superlativo?",
+  certa:"Mostrar que a paciência dela era enorme", erradas:["Mostrar que ela estava com pressa","Mostrar que ela era a neta mais velha"],
+  porque:"Porque ela ensinou devagar, todas as tardes, e recomeçava sempre que a vó errava", porqueErradas:["Porque ela tem onze anos","Porque o celular tinha letras gigantes"],
+  explica:"Superlativo = **grau máximo**. A prova de que a paciência era enorme está no texto: ensinava devagar e recomeçava sempre.",
+  modelo:"O superlativo “pacientíssima” mostra que a paciência da neta era enorme, porque ela ensinou devagar, todas as tardes, e recomeçava sempre que a vó errava."});
+
+/* ---------------- INTERPRETAÇÃO */
+Q("int13","interpretacao","Por que a caixa de pizza caiu?","Gumball tropeçou no skate do Darwin",
+  ["A Anais empurrou o Gumball","O entregador deixou cair","A pizza estava quente demais"],
+  "“No caminho até a cozinha, porém, ele tropeçou no skate do Darwin.”","pizza");
+Q("int14","interpretacao","“Silêncio total.” Esse silêncio mostra que a família:","ficou em choque, esperando o pior",
+  ["foi dormir","estava assistindo TV","não ligou para a pizza"],
+  "Depois da queda, todo mundo congelou: a pizza estaria perdida?","pizza");
+Q("int15","interpretacao","A fala da Anais (“pelo menos agora a gente sabe que pizza não voa”) tem um tom de:","ironia, uma brincadeira em vez de bronca",
+  ["tristeza profunda","medo","ordem"],
+  "Ela fala algo óbvio de propósito para fazer graça da situação.","pizza");
+Q("int16","interpretacao","Por que o skate do Darwin foi parar dentro do armário?","Para ninguém tropeçar nele de novo",
+  ["Porque quebrou","Porque o Darwin não gosta mais de skate","Porque era presente da Nicole"],
+  "O texto não diz com todas as letras: você DEDUZ pela queda que aconteceu antes. Isso é inferência!","pizza");
+Q("int18","interpretacao","“Por milagre, a pizza estava inteirinha.” A expressão “por milagre” mostra que foi:","uma surpresa boa, quase impossível",
+  ["um castigo","algo que sempre acontece","culpa do Darwin"],
+  "Depois de girar três vezes e cair de cabeça para baixo, ninguém esperava a pizza inteira!","pizza");
+Q("int19","interpretacao","Na fala do Richard, “a gravidade fica do nosso lado” é linguagem:","figurada: é como se a gravidade tivesse ajudado a família",
+  ["literal: a gravidade é uma pessoa","figurada: a pizza ficou pesada","literal: a pizza flutuou"],
+  "Gravidade não escolhe lado de verdade. É um jeito engraçado de dizer “dessa vez deu sorte”.","pizza");
+
+/* ---------------- CRÔNICA — 08/12/2026 (o que a prova cobrou: referência, sentido escondido, comparação, reação) */
+Q("cro01","interpretacao","“Para **nós**, que acordamos antes do sol...” A quem Dona Cida se refere com “nós”?",
+  "Aos trabalhadores que acordam muito cedo e levam uma vida dura, como ela",
+  ["Só a ela e ao filho","Ao narrador e ao rapaz de terno","Às pessoas ricas da cidade"],
+  "“Nós” é um **grupo**. Ela fala de todas as pessoas que vivem igual a ela. Pergunte sempre: quem mais vive assim?","onibus");
+Q("cro02","interpretacao","“Parecia que ia a um casamento.” Que **ideia** o narrador quer passar?","Que aquele dia era muito especial e importante para ela",
+  ["Que ela ia mesmo a um casamento","Que ela só estava com uma roupa nova","Que ela estava atrasada para o trabalho"],
+  "A comparação mostra o **sentimento**: ela se arrumou como quem vai a uma festa, porque o resultado do filho era um grande acontecimento. Falar só da roupa é resposta pela metade!","onibus");
+Q("cro03","interpretacao","“Estudar parece coisa de gente rica.” Que **tipo de dificuldade** Dona Cida quer mostrar?",
+  "A falta de tempo e de condições de quem precisa trabalhar desde cedo",
+  ["Que os pobres não são inteligentes","Que a escola fica longe do ônibus","Que estudar é chato"],
+  "Ela não fala de inteligência: o filho estudava cansado, com caderno emprestado e luz do poste. A dificuldade é de **condições**.","onibus");
+Q("cro04","interpretacao","“A gente cansa, **mas** não desiste.” Essa fala revela que Dona Cida é:","forte e persistente: enfrenta a vida difícil sem desistir",
+  ["preguiçosa e reclamona","triste e sem esperança","rica e tranquila"],
+  "O **mas** muda o rumo: cansa (dificuldade) MAS não desiste (força). É isso que a fala revela.","onibus");
+Q("cro05","interpretacao","Por que **ninguém mais falou nada** até o ponto final?","Os passageiros ficaram tocados e pensativos com a história dela",
+  ["Todos estavam dormindo","O ônibus estava vazio","Dona Cida pediu silêncio"],
+  "Silêncio depois de uma fala forte = as pessoas estão **pensando** no que ouviram. O rapaz até guardou o celular para prestar atenção.","onibus");
+Q("cro06","interpretacao","“Segurando o envelope como quem segura um **troféu**.” Para ela, o envelope era:","um prêmio, uma vitória da família",
+  ["um papel sem importância","uma conta para pagar","um presente para o narrador"],
+  "Troféu = vitória. A comparação mostra que o resultado do filho era uma conquista para a família toda.","onibus");
+Q("cro07","interpretacao","“Estrela, a gente vê do quintal mesmo.” Com essa fala, a Bia quer dizer que:","não vai poder ir ao passeio, então se contenta com o que tem em casa",
+  ["prefere o quintal ao planetário","não gosta de estrelas","o quintal dela é um planetário"],
+  "Ela disfarça a tristeza: sem dinheiro para o passeio, diz que o quintal serve. A resposta está **escondida** na fala.","excursao");
+Q("cro08","interpretacao","Por que a professora **ficou calada** por um tempo?","Ficou tocada e pensativa com a realidade da aluna",
+  ["Estava brava com a Bia","Não ouviu o que a Bia disse","Estava com sono"],
+  "Ninguém fica calado “à toa” numa crônica: o silêncio mostra que a fala da Bia mexeu com ela.","excursao");
+Q("cro09","interpretacao","“Parecendo que ia receber uma **medalha**.” Que ideia essa comparação passa?","Bia estava orgulhosa e muito feliz: o passeio era uma conquista para ela",
+  ["Bia ia ganhar uma medalha no planetário","Bia estava com roupa de atleta","Bia estava atrasada"],
+  "Ninguém ia dar medalha nenhuma! A comparação mostra o **sentimento**: orgulho e alegria.","excursao");
+Q("cro10","interpretacao","O bilhete diz: “Porque o céu é de todo mundo.” O que ele quer dizer?","Todos merecem conhecer as coisas bonitas, tendo dinheiro ou não",
+  ["O céu não tem dono, então ninguém paga o planetário","Todo mundo mora no céu","Só quem tem quintal vê estrelas"],
+  "Linguagem **figurada**: “o céu” representa as coisas bonitas da vida, que devem ser para todos.","excursao");
+Q("cro11","interpretacao","“**Nós**, do tempo do rádio...” A quem a vó se refere?","Às pessoas mais velhas, da geração dela, que cresceram sem celular",
+  ["Só a ela e à neta","Às pessoas que trabalham numa rádio","Aos netos"],
+  "“Nós” de novo é um **grupo**: todo mundo da idade dela, que cresceu ouvindo rádio, sem celular.","vo");
+Q("cro12","interpretacao","Por que o tio Beto **baixou os olhos**?","Ficou sem graça, porque duvidava que a mãe fosse aprender",
+  ["Estava com fome e olhou o arroz","Não gostou da foto","Estava com sono"],
+  "O texto lembra que ele “vivia dizendo que a mãe nunca ia aprender”. Baixar os olhos = vergonha, sem graça.","vo");
+Q("cro13","interpretacao","“A vó parecia uma **criança com brinquedo novo**.” A vó estava:","encantada e muito feliz com a conquista",
+  ["fazendo birra","brincando com um brinquedo de verdade","cansada"],
+  "Criança com brinquedo novo = alegria e encanto. A comparação mostra o sentimento da vó.","vo");
+DT({id:"dtv01", tema:"interpretacao", texto:"onibus", afirmacao:"Dona Cida tem uma rotina cansativa.",
+  alvos:["leva quase duas horas para chegar"], explica:"Trabalhar longe e gastar quase duas horas no ônibus lotado prova a rotina pesada."});
+DT({id:"dtv02", tema:"interpretacao", texto:"onibus", afirmacao:"Dona Cida se arrumou porque o dia era especial.",
+  alvos:["Vestia uma blusa florida"], explica:"Blusa nova e batom: ela se arrumou para um dia importante."});
+DT({id:"dtv03", tema:"interpretacao", texto:"onibus", afirmacao:"O filho estudava em condições difíceis.",
+  alvos:["estudava à noite"], explica:"À noite, depois da feira, com caderno emprestado e a luz do poste: condições difíceis."});
+DT({id:"dtv04", tema:"interpretacao", texto:"onibus", afirmacao:"A história de Dona Cida deixou os passageiros pensativos.",
+  alvos:["Ninguém mais falou nada","guardou o celular no bolso"], explica:"O silêncio e o rapaz guardando o celular mostram que todos ficaram pensando na história."});
+DT({id:"dtv05", tema:"interpretacao", texto:"excursao", afirmacao:"A Bia ficou triste com a notícia da excursão.",
+  alvos:["continuou quieta"], explica:"Enquanto todos comemoravam, ela ficou quieta: sinal de tristeza."});
+DT({id:"dtv06", tema:"interpretacao", texto:"excursao", afirmacao:"A família da Bia tem pouco dinheiro.",
+  alvos:["passeio é luxo","Primeiro vem o arroz"], explica:"Primeiro a comida, depois as contas: não sobra para passeio."});
+DT({id:"dtv07", tema:"interpretacao", texto:"excursao", afirmacao:"A Bia estava ansiosa e animada no dia do passeio.",
+  alvos:["chegou meia hora antes"], explica:"Chegar meia hora antes, toda arrumada, mostra ansiedade e animação."});
+DT({id:"dtv08", tema:"interpretacao", texto:"excursao", afirmacao:"As pessoas da escola ajudaram sem querer aparecer.",
+  alvos:["Ninguém fez discurso"], explica:"Ajudaram em silêncio, sem discurso: ninguém quis ganhar fama com a ajuda."});
+DT({id:"dtv09", tema:"interpretacao", texto:"vo", afirmacao:"A vó não desistia quando errava.",
+  alvos:["começava de novo"], explica:"Errava, ria e começava de novo: persistência."});
+DT({id:"dtv10", tema:"interpretacao", texto:"vo", afirmacao:"O tio Beto ficou sem graça.",
+  alvos:["baixou os olhos"], explica:"Ele duvidava da mãe; quando ela conseguiu, baixou os olhos: ficou sem graça."});
+
+/* ---------------- NOVAS — alinhadas à prova de 02/12/2026 */
+/* pronome demonstrativo em cena (ela zerou a questão do “este café aqui”) */
+CN({id:"dem01", tema:"pronome", fala:"___ café aqui está uma delícia!", obj:"☕", onde:"fala", formas:["Este","Esse","Aquele"],
+  explica:"O café está na mão de **quem fala** → **este**. O “aqui” confirma: isto aqui, isso aí, aquilo lá."});
+CN({id:"dem02", tema:"pronome", fala:"___ café aí com você é brasileiro?", obj:"☕", onde:"ouve", formas:["Este","Esse","Aquele"],
+  explica:"O café está perto de **quem ouve** → **esse**. O “aí” é a pista."});
+CN({id:"dem03", tema:"pronome", fala:"Olha ___ montanha lá longe!", obj:"🏔️", onde:"longe", formas:["esta","essa","aquela"],
+  explica:"Longe dos dois → **aquela**. “Lá” combina com aquele, aquela, aquilo."});
+CN({id:"dem04", tema:"pronome", fala:"Me empresta ___ lápis que está com você?", obj:"✏️", onde:"ouve", formas:["este","esse","aquele"],
+  explica:"O lápis está com **quem ouve** → **esse**."});
+CN({id:"dem05", tema:"pronome", fala:"___ mochila nas minhas costas é nova!", obj:"🎒", onde:"fala", formas:["Esta","Essa","Aquela"],
+  explica:"A mochila está com **quem fala** (nas minhas costas) → **esta**."});
+CN({id:"dem06", tema:"pronome", fala:"Você está vendo ___ estrela lá no céu?", obj:"⭐", onde:"longe", formas:["esta","essa","aquela"],
+  explica:"A estrela está longe dos dois → **aquela**."});
+CN({id:"dem07", tema:"pronome", fala:"Quer provar ___ que eu estou comendo?", obj:"🍕", onde:"fala", formas:["isto","isso","aquilo"],
+  explica:"Coisa perto de **quem fala**, sem dizer o nome → **isto**. Isto aqui, isso aí, aquilo lá."});
+CN({id:"dem08", tema:"pronome", fala:"___ cachorro aí do seu lado é seu?", obj:"🐶", onde:"ouve", formas:["Este","Esse","Aquele"],
+  explica:"O cachorro está do lado de **quem ouve** → **esse**."});
+CN({id:"dem09", tema:"pronome", fala:"___ casa amarela lá no fim da rua é da minha avó.", obj:"🏠", onde:"longe", formas:["Esta","Essa","Aquela"],
+  explica:"Lá no fim da rua, longe dos dois → **aquela**."});
+CN({id:"dem10", tema:"pronome", fala:"O que é ___ na sua mão?", obj:"📦", onde:"ouve", formas:["isto","isso","aquilo"],
+  explica:"Na mão de **quem ouve** → **isso**."});
+CN({id:"dem11", tema:"pronome", fala:"___ livro que eu estou segurando é de mistério.", obj:"📕", onde:"fala", formas:["Este","Esse","Aquele"],
+  explica:"Quem fala está **segurando** o livro → **este**. Segurar = perto de quem fala."});
+CN({id:"dem12", tema:"pronome", fala:"Olha ___ avião lá em cima!", obj:"✈️", onde:"longe", formas:["este","esse","aquele"],
+  explica:"Lá no céu, longe dos dois → **aquele**."});
+
+/* adjetivo × locução adjetiva (na prova, “mais misterioso” virou locução por engano) */
+Q("loc01","adjetivo","Na tirinha, qual é a **locução adjetiva**?","de chocolate",["mais gostoso","três pedaços","Meu nariz"],
+  "Locução adjetiva = **preposição + substantivo**: bolo DE CHOCOLATE. “Mais gostoso” é o adjetivo com “mais”: pegadinha clássica!","tirinha");
+Q("loc02","adjetivo","Na tirinha, qual palavra é **adjetivo**?","gostoso",["chocolate","cheirar","pedaços"],
+  "Como é o bolo? **Gostoso**. Chocolate e pedaços são substantivos; cheirar é verbo.","tirinha");
+Q("loc03","adjetivo","“Dia **de chuva**” pode virar:","dia chuvoso",["dia chovendo","dia de chuvoso","chuva do dia"],
+  "Locução adjetiva (de chuva) ↔ adjetivo (chuvoso). Mesma ideia, uma palavra só.");
+Q("loc04","adjetivo","Qual destas é uma **locução adjetiva**?","de ouro (anel de ouro)",["muito bonito","mais caro","lindíssimo"],
+  "Locução adjetiva começa com **preposição** + **substantivo**: de ouro, de vidro, sem graça. As outras são adjetivos com grau.");
+Q("loc05","adjetivo","Qual é a diferença entre **misterioso** e **de mistério**?",
+  "“misterioso” é adjetivo (uma palavra); “de mistério” é locução adjetiva (preposição + substantivo)",
+  ["As duas são locuções adjetivas","As duas são substantivos","“misterioso” é verbo e “de mistério” é adjetivo"],
+  "Livro misterioso = livro de mistério. Mesmo sentido, formas diferentes: uma palavra (adjetivo) × preposição + substantivo (locução).");
+Q("loc06","adjetivo","Em “o bolo **mais gostoso da cidade**”, o adjetivo está no grau:","superlativo relativo de superioridade",
+  ["normal, sem grau","locução adjetiva","comparativo de igualdade"],
+  "“O MAIS ... DA cidade” = campeão do grupo inteiro: superlativo relativo. Não é locução adjetiva!","tirinha");
+T("loc07","adjetivo","Toque nas duas palavras da **locução adjetiva**:","Comprei um copo [de] [vidro] azul.",
+  "**De vidro** = preposição + substantivo, caracterizando o copo. “Azul” é adjetivo (uma palavra só).");
+Q("loc08","adjetivo","Qual adjetivo corresponde a **de mistério**?","misterioso",["mistérico","misteriado","mistério"],
+  "De mistério → misterioso. De coragem → corajoso. De chuva → chuvoso.");
+
+/* verbo que vira substantivo (na prova: “o jantar”) */
+Q("sbt01","substantivo","Em qual frase **andar** é substantivo?","O andar do gato é silencioso.",
+  ["Vou andar até a escola.","Gosto de andar de bicicleta.","Ela quer andar mais rápido."],
+  "Teste do artigo: “**O** andar” dá nome ao jeito de andar → substantivo. Nas outras, é ação → verbo.");
+Q("sbt02","substantivo","No poema, “sonhando com o **luar**”. A palavra luar termina em -ar. Ela é:","substantivo: o luar é a luz da lua",
+  ["verbo, como cantar","adjetivo","verbo no gerúndio"],
+  "Pegadinha! Terminar em -ar não faz de ninguém um verbo. “O luar” tem artigo e dá nome a algo: substantivo.","poema");
+Q("sbt03","substantivo","Qual é a **melhor justificativa** para dizer que “jantar”, em “para o jantar”, é substantivo?",
+  "Vem com o artigo “o” e dá nome à refeição",["Se fosse verbo, seria uma ação","Termina em -ar","Aparece no fim da frase"],
+  "A justificativa completa cita a **pista** (o artigo “o”) **e** o que a palavra faz (dá nome). Só “se fosse verbo seria ação” fica pela metade.");
+T("sbt04","substantivo","Toque nos **substantivos** do balão da tirinha:","Este [bolo] de [chocolate] é o mais gostoso da [cidade]!",
+  "Bolo, chocolate e cidade são nomes. “Este” é pronome; “gostoso” é adjetivo; “é” é verbo.");
+Q("num19","numeral","Na tirinha, “três pedaços”. **Três** é numeral:","cardinal (quantidade)",["ordinal (posição)","multiplicativo (vezes)","fracionário (parte)"],
+  "Três diz QUANTOS pedaços: cardinal.","tirinha");
+
+/* frase nominal e período simples (ela acertou: só reforço) */
+Q("frn01","frase","“**Que bolo cheiroso!**” é:","frase nominal, porque não tem verbo",
+  ["oração, porque tem ponto de exclamação","período composto","frase verbal, porque fala de comida"],
+  "Procure o verbo: não tem! Então é frase **nominal**.");
+Q("frn02","frase","Qual destas é **frase verbal** e **período simples**?","O gato dormiu no telhado.",
+  ["Que gato fofo!","O gato correu, pulou e dormiu.","Boa noite, gatinho!"],
+  "Um verbo só (dormiu) = uma oração = período simples. “Correu, pulou e dormiu” tem 3 verbos: composto.");
+T("frn03","frase","Toque no **verbo** para descobrir se é período simples:","Este café aqui [está] uma delícia!",
+  "Um verbo (está) = uma oração = **período simples**.");
+
+/* formas nominais (na prova, “brincando” virou superlativo) */
+Q("fnm01","verbo","“A menina chegou **correndo**.” A palavra correndo está no:","gerúndio (termina em -ndo)",["superlativo","infinitivo","particípio"],
+  "Verbo terminado em **-ndo** = gerúndio. Superlativo (-íssimo) é de **adjetivo**, não de verbo!");
+Q("fnm02","verbo","Infinitivo, gerúndio e particípio são as:","formas nominais do verbo",["pessoas do verbo","conjugações do verbo","locuções adjetivas"],
+  "Formas **nominais**: o verbo aparece sem dizer quem faz nem quando. -r (infinitivo), -ndo (gerúndio), -ado/-ido (particípio).");
+Q("fnm03","verbo","Qual palavra está no **particípio**?","terminado",["terminar","terminando","terminei"],
+  "Particípio termina em **-ado** ou **-ido**: terminado, vendido, partido. Mostra a ação já acabada.");
+Q("fnm04","verbo","Qual é o **gerúndio** de “sorrir”?","sorrindo",["sorrido","sorrir","sorridentíssimo"],
+  "Gerúndio = **-ndo**: sorrindo, brincando, correndo.");
+T("fnm05","verbo","Toque nos verbos no **gerúndio**:","A turma saiu [cantando], [pulando] e [rindo] pelo corredor.",
+  "Cantando, pulando, rindo: todos terminam em **-ndo**. “Saiu” é verbo, mas não está no gerúndio.");
+Q("fnm06","verbo","Qual é o **infinitivo** de “brincando”?","brincar",["brincado","brinca","brincadeira"],
+  "Infinitivo é o “nome” do verbo, terminado em **-r**: brincar. Brincadeira é substantivo!");
+Q("fnm07","verbo","No poema, “a lua quer **brincar**”. Brincar está no:","infinitivo",["gerúndio","particípio","superlativo"],
+  "Termina em **-r**: infinitivo.","poema");
+T("vpo01","verbo","Toque em **todos os verbos** do começo do poema:","[Vi] um gato no telhado [pulando] de lado a lado.",
+  "Vi (passado de ver) e pulando (gerúndio). Gato e telhado são substantivos.");
+Q("vpo02","verbo","No poema, qual palavra **não** é verbo?","luar",["corre","dormiu","sonhando"],
+  "Luar = a luz da lua: substantivo, mesmo terminando em -ar.","poema");
+
+/* regular × irregular — teste do “eu” */
+Q("reg01","verbo","Qual destes verbos é **irregular**?","fazer (eu faço)",["cantar (eu canto)","vender (eu vendo)","partir (eu parto)"],
+  "Teste do **eu**: fazer → eu **faço** (e não “eu fazo”). Fugiu do modelo → irregular.");
+Q("reg02","verbo","Qual destes verbos é **regular**?","estudar (eu estudo)",["ter (eu tenho)","ir (eu vou)","trazer (eu trago)"],
+  "Estudar segue o modelo: estudo, estudei, estudarei. Os outros mudam tudo: irregulares.");
+Q("reg03","verbo","Complete com o verbo **trazer**: “Eu ___ o lanche amanhã.”","trago",["trazo","trazi","traio"],
+  "Trazer é irregular: eu **trago**. Ninguém diz “eu trazo”.");
+Q("reg04","verbo","Por que **ouvir** é irregular?","Porque no presente fica “eu ouço”, e não “eu ouvo”",
+  ["Porque termina em -ir","Porque é da 3ª conjugação","Porque é usado com o ouvido"],
+  "Irregular = foge do modelo quando conjuga. A terminação (-ir) não decide nada!");
+
+/* corta-radical */
+CR("rad01","verbo","Corte o **radical** de **brincar**:","brinc|ar","Radical = a parte que não muda: **brinc**-ar, **brinc**-o, **brinc**-ando.");
+CR("rad02","verbo","Corte o **radical** de **voar**:","vo|ar","Tire o **-ar**: sobra **vo**-. Eu **vo**-o, ele **vo**-a.");
+CR("rad03","verbo","Corte o **radical** de **partir**:","part|ir","Tire o **-ir**: sobra **part**-. Eu **part**-o, nós **part**-imos.");
+CR("rad04","verbo","Corte o **radical** de **passar**:","pass|ar","Tire o **-ar**: sobra **pass**-.");
+CR("rad05","verbo","Corte o **radical** de **ajudar**:","ajud|ar","**Ajud**-ar, **ajud**-o, **ajud**-ando: ajud- não muda.");
+CR("rad06","verbo","Corte o **radical** de **vender**:","vend|er","Tire o **-er**: sobra **vend**-.");
+CR("rad07","verbo","Corte o **radical** de **sorrir**:","sorr|ir","Tire o **-ir**: sobra **sorr**-.");
+CR("rad08","verbo","Corte o **radical** de **brincando**:","brinc|ando","Mesmo no gerúndio, o radical é o mesmo: **brinc**-ando.");
+CR("rad09","verbo","Corte o **radical** de **estudamos**:","estud|amos","Estud-ar → nós **estud**-amos. O radical não muda.");
+CR("rad10","verbo","Corte o **radical** de **correndo**:","corr|endo","Corr-er → **corr**-endo.");
+CR("rad11","verbo","Corte o **radical** de **resolver**:","resolv|er","Tire o **-er**: sobra **resolv**-.");
+
+/* ---------------- ANTIGAS (do _quiz_manu.py) — adjetivo e pronome que podem voltar na prova */
+Q("adj01","adjetivo","Na frase “O Pikachu é um Pokémon fofo e corajoso”, quais palavras são ADJETIVOS?","fofo e corajoso",["Pikachu e Pokémon", "é e um", "Pikachu e fofo"],"Adjetivo dá característica ao substantivo. Como o Pikachu é? Fofo e corajoso. Pikachu e Pokémon são substantivos (são os nomes).");
+Q("adj03","adjetivo","“Gumball é um gato azul, atrapalhado e muito criativo.” Qual palavra NÃO é adjetivo?","gato",["azul", "atrapalhado", "criativo"],"“Gato” é substantivo: é o NOME do que o Gumball é. Azul, atrapalhado e criativo dizem COMO ele é.");
+Q("adj06","adjetivo","“O Snorlax é um Pokémon dorminhoco.” Qual destes adjetivos é DERIVADO (nasce de outra palavra)?","dorminhoco",["azul", "feliz", "velho"],"Dorminhoco vem do verbo DORMIR. Corajoso vem de CORAGEM, numeroso vem de NÚMERO. Azul, feliz e velho não vêm de ninguém: são primitivos.");
+Q("adj09","adjetivo","Qual adjetivo é UNIFORME (uma forma só para masculino e feminino)?","feliz (o menino feliz / a menina feliz)",["bonito (o menino bonito / a menina bonita)", "fofo (o gato fofo / a gata fofa)", "rápido (o carro rápido / a moto rápida)"],"Uniforme não muda: feliz serve para os dois. Bonito/bonita, fofo/fofa e rápido/rápida mudam — são biformes.");
+Q("adj11","adjetivo","Qual adjetivo é BIFORME (tem forma diferente para masculino e feminino)?","corajoso",["inteligente", "alegre", "enorme"],"Corajoso → corajosa: duas formas, biforme. Inteligente, alegre e enorme servem para os dois: são uniformes.");
+Q("adj13","adjetivo","“Meu cachorro é fiel.” No plural: “Meus cachorros são ___.”","fiéis",["fiels", "fieles", "fiés"],"Regra do livro: -el vira -éis. Fiel → fiéis, cruel → cruéis. Igualzinho a papel → papéis!");
+Q("adj15","adjetivo","“O Pokémon azul” → “Os Pokémon ___”","azuis",["azules", "azuls", "azulis"],"-al e -ul viram -ais e -uis: azul → azuis, legal → legais, oval → ovais.");
+Q("adj20","adjetivo","“O Pikachu é tão rápido quanto a Eevee.” Qual é o grau do adjetivo?","Comparativo de igualdade",["Comparativo de superioridade", "Superlativo absoluto sintético", "Comparativo de inferioridade"],"TÃO ... QUANTO = empate! Os dois são igualmente rápidos.");
+Q("adj21","adjetivo","“O Snorlax é mais pesado que o Pikachu.” Qual é o grau do adjetivo?","Comparativo de superioridade",["Comparativo de igualdade", "Superlativo relativo de superioridade", "Superlativo absoluto analítico"],"MAIS ... QUE compara dois, e um ganha. Se fosse “o MAIS pesado DE TODOS”, aí seria superlativo.");
+Q("adj23","adjetivo","“O Mewtwo é o mais forte de todos os Pokémon.” Qual é o grau do adjetivo?","Superlativo relativo de superioridade",["Comparativo de superioridade", "Superlativo absoluto sintético", "Comparativo de igualdade"],"O MAIS ... DE (um grupo) = o campeão do grupo inteiro. É “relativo” porque é em relação a um grupo.");
+Q("adj25","adjetivo","“A Anais é inteligentíssima.” Qual é o grau do adjetivo?","Superlativo absoluto sintético",["Superlativo absoluto analítico", "Comparativo de superioridade", "Superlativo relativo de superioridade"],"Uma palavra só, com -ÍSSIMO = SINTÉTICO (tudo juntinho). Analítico seria “muito inteligente”.");
+Q("adj33","adjetivo","O que é uma locução adjetiva?","Preposição + substantivo fazendo o papel de adjetivo (ex.: de coragem = corajosa)",["Dois adjetivos juntos com hífen (ex.: verde-azulado)", "Um adjetivo com -íssimo (ex.: lindíssimo)", "Um pronome junto de um verbo (ex.: ele corre)"],"Locução = mais de uma palavra. Começa com preposição (de, em, com, sem) + substantivo: dia DE VERÃO, mulher DE CORAGEM.");
+Q("adj35","adjetivo","“A coruja é um animal da noite.” Qual adjetivo corresponde a “da noite”?","noturno",["noitoso", "escuro", "diurno"],"Da noite → noturno. Do dia → diurno. Exemplo do seu livro!");
+Q("adj40","adjetivo","“O Charmander é laranja, tem uma chama na ponta da cauda e mede uns 60 cm.” Essa descrição é:","objetiva: mostra o que qualquer um pode ver ou medir",["subjetiva: mostra a opinião de quem fala", "subjetiva: porque fala de um Pokémon", "objetiva: porque usa a palavra “chama”"],"Objetiva = foto de câmera: cor, tamanho, formato. Todo mundo concorda; ninguém deu opinião.");
+Q("adj43","adjetivo","“O vento está dormindo na calçada.” (Mario Quintana) Essa frase usa linguagem:","figurada: o vento não dorme de verdade; a imagem mostra uma noite calma",["literal: o vento realmente deitou e dormiu", "literal: porque fala de uma calçada de verdade", "figurada: porque tem um erro de português"],"Figurada = palavras fora do sentido do dicionário, para criar um efeito. Vento não dorme: o poeta quer dizer que não está ventando, tudo quieto.");
+Q("adj46","adjetivo","Qual expressão é a pista do COMPARATIVO DE IGUALDADE?","tão ... quanto",["mais ... que", "menos ... que", "muito"],"Pistas do comparativo: TÃO...QUANTO (=, empate), MAIS...QUE (+, um ganha), MENOS...QUE (−, um perde).");
+Q("pro01","pronome","O que é pronome?","Palavra que substitui ou acompanha o substantivo, indicando pessoa, posse ou posição",["Palavra que dá qualidade ao substantivo", "Palavra que indica uma ação", "Palavra que liga duas frases"],"Pronome é o “substituto” do nome. Em vez de repetir “Gumball, Gumball”, a gente diz ELE. E também acompanha: MEU controle, ESTE livro.");
+Q("pro02","pronome","“Não deixe sua cadela ir à minha casa!” Os pronomes “sua” e “minha” indicam:","posse (de quem é)",["lugar distante", "pergunta", "ação"],"Sua cadela = a cadela é SUA; minha casa = a casa é MINHA. Indicou dono → possessivo.");
+Q("pro05","pronome","“Darwin, empresta o controle para mim?” O pronome “mim” é:","pessoal oblíquo tônico",["pessoal do caso reto", "possessivo", "demonstrativo"],"Mim, ti, comigo, contigo, conosco... são oblíquos TÔNICOS e aparecem depois de preposição (para mim, com você).");
+Q("pro06","pronome","“O Pikachu? Eu o vi dentro da Pokébola.” O pronome “o” substitui:","o Pikachu",["a Pokébola", "o Ash", "eu"],"O oblíquo “o” está no lugar de “Pikachu” para não repetir: “Eu vi o Pikachu” → “Eu o vi”.");
+Q("pro08","pronome","Qual frase tem um pronome pessoal do caso RETO?","Nós vamos jogar Pokémon hoje.",["Me dá esse controle!", "Esse livro é meu.", "Ninguém viu o Darwin."],"NÓS é caso reto (eu, tu, ele, nós, vós, eles). “Me” é oblíquo, “meu” é possessivo e “ninguém” é indefinido.");
+Q("pro10","pronome","Qual destes é um pronome de TRATAMENTO?","Vossa Excelência",["aquilo", "ninguém", "comigo"],"Tratamento é o jeito de falar com alguém ou sobre alguém: você, senhor(a), Vossa Excelência, Vossa Majestade.");
+Q("pro13","pronome","Em “Os nossos Pokémon venceram!”, a palavra “nossos” é pronome:","possessivo",["pessoal do caso reto", "demonstrativo", "indefinido"],"Nossos = os Pokémon pertencem a nós. Posse → possessivo.");
+Q("pro14","pronome","Gumball segura um controle e diz: “___ controle aqui na MINHA mão é meu!”","Este",["Esse", "Aquele", "Aquilo"],"Perto de quem FALA → este/esta/isto. Truque: ESTE = AQUI · ESSE = AÍ · AQUELE = LÁ.");
+Q("pro15","pronome","Darwin aponta o controle na mão do Gumball: “___ controle aí na SUA mão é meu!”","Esse",["Este", "Aquele", "Isto"],"Perto de quem OUVE → esse/essa/isso. ESTE = AQUI · ESSE = AÍ · AQUELE = LÁ.");
+Q("pro16","pronome","O Ash vê um Pokémon no alto da montanha, longe dele e do Brock: “Olha ___ Pokémon lá em cima!”","aquele",["este", "esse", "isto"],"Longe de quem fala E de quem ouve → aquele/aquela/aquilo. LÁ = AQUELE.");
+Q("pro19","pronome","“O Pikachu mora ___ Pokébola.” (em + esta)","nesta",["desta", "àquela", "nessa"],"Em + esta = NESTA. De + esta = desta. Contração: duas palavras que viram uma.");
+Q("pro26","pronome","“Capturar todos os Pokémon: ___ é o sonho do Ash.” (o sonho já foi dito ANTES)","esse",["aquele", "quem", "qual"],"O sonho já apareceu antes → ESSE retoma. Truque: ESSE olha pra trás, ESTE olha pra frente.");
+Q("pro30","pronome","Qual destas palavras é um pronome INTERROGATIVO?","quem",["onde", "quando", "como"],"Que, quem, qual e quanto são pronomes interrogativos. Onde, quando, como e por que também perguntam, mas são ADVÉRBIOS interrogativos. Pegadinha clássica de prova!");
+Q("pro40","pronome","“O Pokémon que eu mais amo é o Pikachu.” O “que” é pronome RELATIVO porque:","retoma a palavra “Pokémon”, que veio antes",["faz uma pergunta", "indica posse", "indica quantidade"],"Relativo retoma algo já dito na frase: o Pokémon QUE eu amo = o Pokémon, o qual eu amo. Não tem pergunta nenhuma ali.");
+Q("pro41","pronome","Qual destas palavras é pronome INDEFINIDO?","ninguém",["ele", "meu", "aquele"],"Indefinido fala de um jeito vago: alguém, ninguém, algum, nenhum, tudo, nada, cada...");
+Q("pro55","pronome","Qual frase é interrogativa INDIRETA?","A Nicole perguntou quem comeu o bolo.",["Quem comeu o bolo?", "Qual bolo você comeu?", "Quantos pedaços sobraram?"],"Indireta: a pergunta vem embrulhada na frase, o pronome fica no meio e termina com PONTO-FINAL. As outras têm ponto de interrogação: diretas.");
+
+/* ================================================================ FALAS */
+const ACERTO = [
+  ["pikachu","Pika-pika! O Pikachu soltou um Choque do Trovão de alegria!"],
+  ["gumball","Gumball: “Isso foi INCRÍVEL! Quase tão incrível quanto eu.”"],
+  ["darwin","Darwin: “Uau, Manu! Você é um gênio!”"],
+  ["🐰","Anais: “Resposta perfeita. Nem eu faria melhor.”"],
+  ["charmander","O Charmander ficou tão feliz que a chama da cauda cresceu!"],
+  ["bulbasaur","Bulbasaur: “Bulba-saur!” (tradução: mandou muito bem)"],
+  ["squirtle","O Squirtle fez uma dancinha de óculos escuros!"],
+  ["🎓","Ash: “Você está virando Mestra Pokémon da gramática!”"],
+  ["jigglypuff","A Jigglypuff cantou pra comemorar — e dessa vez ninguém dormiu!"],
+  ["eevee","A Eevee pulou no seu colo de tanta alegria!"],
+  ["👩‍🏫","Senhorita Simian: “Hmpf... Está certo. Muito certo, aliás.”"],
+  ["togepi","O Togepi bateu palminhas: “Toge-toge-priii!”"],
+];
+const ERRO = [
+  ["gumball","Gumball: “Relaxa! Eu erro umas 300 vezes por dia e continuo incrível.”"],
+  ["darwin","Darwin: “Tudo bem, Manu! Errar é o jeito que o cérebro aprende.”"],
+  ["pikachu","Até o Pikachu perde batalha às vezes. Ele treina e volta mais forte!"],
+  ["psyduck","O Psyduck ficou com dor de cabeça junto com você. Bora entender!"],
+  ["🐰","Anais: “Todo gênio erra antes de acertar. Olha a explicação.”"],
+  ["snorlax","Snorlax: “Calma, sem pressa... lê a explicação com carinho.”"],
+  ["💪","Nicole Watterson: “Um Watterson não desiste! Essa volta no fim da rodada!”"],
+];
+const COMBO = {3:"🔥 3 seguidas! Pegando fogo igual o Charmander!", 5:"⚡⚡ 5 SEGUIDAS! Supercombo do Pikachu!",
+  8:"🌟 8 seguidas! Nem o Mewtwo é tão forte!", 10:"👑 10 SEGUIDAS! Rodada perfeita!"};
+// [acertos diferentes, chave, título, mensagem, desenho]
+const MARCOS = [
+  [5,"ins_trovao","⚡ Insígnia Trovão","5 acertos! O Pikachu te entregou a primeira insígnia.",()=>insignia("#ffd21f","⚡")],
+  [10,"ins_watterson","🐱 Insígnia Watterson","10 acertos! A família Watterson está orgulhosa. Metade do caminho até o Pikachu!",()=>svg("gumball")],
+  [15,"ins_darwin","🐟 Insígnia Darwin","15 acertos! Faltam só 5 para capturar o Pikachu!",()=>svg("darwin")],
+  [20,"pikachu","⚡ PIKACHU CAPTURADO!","20 acertos! O Pikachu agora é seu parceiro de estudo.",()=>svg("pikachu","voa")],
+  [30,"ins_anais","🐰 Insígnia Anais","30 acertos! A Anais, a mais inteligente de Elmore, te reconhece como colega de gênio.",()=>insignia("#f4a6c8","🐰")],
+  [40,"ouro","👑 POKÉBOLA DOURADA!","40 acertos! Só os melhores treinadores ganham uma dessas.",()=>svg("ouro","balanca")],
+  [60,"master","💜 MASTER BALL!","60 acertos! A bola mais poderosa de todas. Nada escapa de você!",()=>svg("master","balanca")],
+  [80,"ins_mewtwo","🌟 Insígnia Mewtwo","80 acertos! Nível lendário.",()=>insignia("#b48ce6","🌟")],
+  [100,"ins_campea","🏆 Taça da Recuperação","100 acertos! Você está PRONTA para a prova. Orgulho!",()=>insignia("#2fb36b","🏆")],
+];
+
+/* ================================================================ AULAS */
+const AULAS = {
+  substantivo:[
+`# 🔄 Quando o verbo vira substantivo
+Teste do artigo: tem **o/a** na frente e **dá nome**? É substantivo.
+> “Vamos **jantar** cedo.” → verbo (ação)
+> “Arroz para **o jantar**.” → substantivo (nome da refeição)
+> **o olhar · o andar · o luar · o jantar**
+Justificativa completa: “É substantivo **porque** vem com o artigo ‘o’ **e** dá nome a...”`,
+`# O que é substantivo?
+É o NOME de tudo: pessoas, bichos, objetos, lugares, sentimentos.
+Truque: dá para colocar “o” ou “a” na frente.
+> o Pikachu · a escola · a saudade · o lápis
+# Comum × próprio
+COMUM: nome geral. PRÓPRIO: nome de UM só, com maiúscula.
+> cidade × Goiânia · menina × Manuela · gato × Gumball`,
+`# Concreto × abstrato
+CONCRETO: ser que existe por si (de verdade ou na imaginação).
+> mesa, cachorro, fada, saci, Pikachu
+ABSTRATO: sentimento, qualidade, estado, ação — depende de alguém.
+> saudade, coragem, tristeza, beleza, corrida
+# Simples × composto · primitivo × derivado
+> chuva (simples) × guarda-chuva (composto)
+> pedra (primitivo) × pedreiro (derivado)`,
+`# Coletivo: uma palavra = um grupo
+> alcateia (lobos) · cardume (peixes) · enxame (abelhas)
+> matilha (cães) · rebanho (gado) · bando (aves)
+> constelação (estrelas) · biblioteca (livros) · turma (alunos)
+# Gênero, número e grau
+> leão → leoa · cavalo → égua · boi → vaca
+> pão → pães · mão → mãos · leão → leões · anel → anéis
+> cachorrão (aumentativo) · cachorrinho (diminutivo)`],
+  adjetivo:[
+`# 🧩 Adjetivo × locução adjetiva
+> **ADJETIVO** = uma palavra: misterioso, chuvoso, gostoso
+> **LOCUÇÃO ADJETIVA** = **preposição + substantivo**: de mistério, de chuva, de chocolate
+> livro **de mistério** = livro **misterioso** · dia **de chuva** = dia **chuvoso**
+# Pegadinha
+> “**mais** misterioso” NÃO é locução: é o adjetivo com “mais” (grau).
+> Locução adjetiva começa com **de, em, com, sem**...`,
+`# O que é adjetivo?
+Dá QUALIDADE ou CARACTERÍSTICA ao substantivo. Pergunte: “como é?”.
+> A raposa ESPERTA enganou o corvo VAIDOSO.
+# Uniforme × biforme
+> feliz, gentil, feroz (uma forma só) · corajoso/corajosa (muda)
+# Plural
+> azul → azuis · fiel → fiéis · gentil → gentis · jovem → jovens · simples → simples`,
+`# Grau
+> TÃO ... QUANTO → comparativo de igualdade
+> MAIS ... QUE → comparativo de superioridade
+> MENOS ... QUE → comparativo de inferioridade
+> MUITO + adjetivo → superlativo absoluto analítico
+> -ÍSSIMO → superlativo absoluto sintético
+> O MAIS ... DE → superlativo relativo de superioridade
+# Locução adjetiva e pátrios
+> da noite = noturno · do sol = solar · de mãe = materno · de água = aquático
+> Goiás → goiano · Goiânia → goianiense · cidade de SP → paulistano`],
+  pronome:[
+`# 📍 Este, esse ou aquele?
+Depende de **onde a coisa está**:
+> 🙋 **ESTE · ESTA · ISTO** → perto de **quem fala** (aqui)
+> 🧍 **ESSE · ESSA · ISSO** → perto de **quem ouve** (aí)
+> 🏔️ **AQUELE · AQUELA · AQUILO** → **longe** dos dois (lá)
+Truque: **isto aqui · isso aí · aquilo lá**.
+# Pegadinha da prova
+> Quem fala está **segurando** o café: “**Este** café aqui” está **certo**!`,
+`# O que é pronome?
+SUBSTITUI ou ACOMPANHA o substantivo.
+> O leão rugiu. ELE estava preso.
+# Tipos
+> PESSOAIS: eu, tu, ele, nós, vós, eles · me, te, o, a, lhe · mim, comigo
+> TRATAMENTO: você, senhor, Vossa Majestade
+> POSSESSIVOS: meu, teu, seu, nosso (posse)
+> INDEFINIDOS: alguém, ninguém, todo, nenhum, algum (vago)`,
+`# Mais tipos
+> DEMONSTRATIVOS: este (aqui), esse (aí), aquele (lá) · isto, isso, aquilo
+> RELATIVOS: que, quem, onde, o qual — retomam algo de antes
+> “A formiga, QUE trabalhou, tinha comida.” (que = a formiga)
+> INTERROGATIVOS: que, quem, qual, quanto — fazem perguntas
+# Cuidado
+> com + eu = COMIGO (nunca “com eu”)
+> pegá-LAS = pegar AS UVAS`],
+  numeral:[
+`# O que é numeral?
+Indica QUANTIDADE, ORDEM, MULTIPLICAÇÃO ou FRAÇÃO.
+> CARDINAL (quantos): um, dois, seis, cinquenta, cem
+> ORDINAL (posição): primeiro, segundo, décimo, vigésimo, centésimo
+> MULTIPLICATIVO (vezes): dobro, triplo, quádruplo
+> FRACIONÁRIO (parte): metade, meio, um terço, um quarto`,
+`# A família do 3
+> três (cardinal) · terceiro (ordinal) · triplo (multiplicativo) · terço (fracionário)
+# Grupos exatos (coletivos)
+> par (2) · dezena (10) · dúzia (12) · centena (100)
+# Pegadinhas
+> “Um” é numeral quando conta: “um pastel, não dois”. Senão, é artigo.
+> Reis e papas: Dom Pedro II = Dom Pedro SEGUNDO.
+> 50 = cinquenta (nunca “cincoenta”).`],
+  verbo:[
+`# 🔤 Formas nominais do verbo
+O verbo aparece “sem pessoa”, de 3 jeitos:
+> **INFINITIVO** → termina em **-r**: ajudar, resolver, sorrir
+> **GERÚNDIO** → termina em **-ndo**: brincando, correndo (ação acontecendo)
+> **PARTICÍPIO** → termina em **-ado / -ido**: brincado, vendido (ação acabada)
+Cuidado: **-íssimo** é superlativo de **adjetivo**. Não tem nada a ver com verbo!`,
+`# ✂️ Radical
+Radical = a parte que **não muda** quando o verbo é conjugado.
+> **brinc**-ar · **brinc**-o · **brinc**-ando
+> **vo**-ar · **part**-ir · **pass**-ar
+Truque: tire o **-ar, -er, -ir** do infinitivo. O que sobra é o radical.
+# Regular × irregular: teste do “eu”
+> cantar → eu **canto** (segue o modelo) → **regular**
+> dar → eu **dou** · fazer → eu **faço** · ter → eu **tenho** → **irregular**`,
+`# O que é verbo?
+Indica AÇÃO, ESTADO ou FENÔMENO DA NATUREZA — e muda com o tempo.
+> AÇÃO: correr, pular, zombar · ESTADO: ser, estar, ficar, parecer
+> NATUREZA: chover, ventar, trovejar, amanhecer
+# Conjugações (pelo infinitivo)
+> -AR → 1ª (cantar) · -ER → 2ª (vender) · -IR → 3ª (partir)
+> Pegadinha: PÔR é da 2ª (vem de “poer”).`,
+`# Tempo
+> PRETÉRITO (passado): ontem eu cantei
+> PRESENTE: agora eu canto
+> FUTURO: amanhã eu cantarei
+# Pessoa e número
+> eu (1ª sing.) · tu (2ª sing.) · ele (3ª sing.)
+> nós (1ª pl.) · vós (2ª pl.) · eles (3ª pl.)
+> As formigas TRABALHARAM. (concorda com quem faz)`,
+`# Modos
+> INDICATIVO: certeza → “A lebre dormiu.”
+> SUBJUNTIVO: dúvida, desejo → “Talvez a lebre acorde.”
+> IMPERATIVO: ordem, pedido → “Leia o texto!”
+# Locução verbal
+Auxiliar + principal, valendo por UM verbo.
+> vai comer · está correndo · pode ajudar · tinha saído`],
+  frase:[
+`# Frase
+Enunciado com SENTIDO COMPLETO, com ou sem verbo.
+> “Socorro!” · “Bom dia!” · “O leão dormia.”
+Sem verbo = FRASE NOMINAL. Com verbo = frase verbal.
+# Oração
+Enunciado com VERBO (ou locução verbal).
+> “O leão dormia.” (dormia) · “O lobo vai comer.” (vai comer = 1 só)`,
+`# Período
+Frase com uma ou mais orações, terminando em . ! ? ...
+> SIMPLES: 1 oração → “O leão dormia.”
+> COMPOSTO: 2 ou mais → “O ratinho roeu a corda e o leão ficou livre.”
+# Truque de ouro
+CONTE OS VERBOS. 1 verbo = 1 oração. Locução verbal conta 1.
+> “Gumball acordou, tomou café e correu.” → 3 verbos → 3 orações`,
+`# Tipos de frase
+> DECLARATIVA: informa → “O Darwin gosta de pizza.” (ou negativa: “não gosta”)
+> INTERROGATIVA: pergunta → “Você viu meu controle?”
+> EXCLAMATIVA: emoção → “Que história engraçada!”
+> IMPERATIVA: ordem ou pedido → “Feche a porta, por favor.”`],
+  justifica:[
+`# 🥪 O sanduíche da resposta
+Resposta completa tem **3 camadas**:
+> 🍞 **Pão de cima:** comece com as palavras da pergunta.
+> 🧀 **Recheio:** a sua resposta.
+> 🍞 **Pão de baixo:** a prova: “porque...” ou um trecho entre aspas.
+Sem o pão de baixo, a professora não sabe se você **entendeu** ou **chutou**.`,
+`# Um sanduíche montado
+Pergunta: “Em ‘para o jantar’, jantar é verbo ou substantivo?”
+> 🍞 A palavra “jantar”, nessa frase, é
+> 🧀 **substantivo**,
+> 🍞 **porque** vem depois do artigo “o” e dá nome à refeição.
+Só “é substantivo” vale **meio ponto**. Com o porquê, vale **inteiro**.`,
+`# Pergunta com duas partes
+Quando a pergunta pede duas coisas, responda as **duas**.
+> 1️⃣ Numere cada pedido: (1) “o que revela” (2) “identifique o trecho”.
+> 2️⃣ Responda o 1. Depois o 2.
+> 3️⃣ Confira: fiz **tudo** o que pediram? ✔ ✔
+# Palavras que pedem prova
+> **Justifique · Explique · Por quê · Identifique o trecho** → precisa do pão de baixo!`],
+  interpretacao:[
+`# 🔎 Detetive de crônica
+Crônica = história curta do **dia a dia** (ônibus, fila, escola, família) que faz a gente **pensar**.
+Muitas respostas estão **escondidas**: o texto mostra, mas não fala com todas as letras.
+> “Que **ideia**...?” · “O que **revela**...?” · “Que **tipo** de...?” → resposta escondida: um **sentimento** ou uma **opinião**.
+> “O que aconteceu?” · “Onde?” · “Quem?” → a resposta está à vista no texto.`,
+`# Pistas do detetive
+> 👥 **“Nós”, “a gente”** = um **grupo**. Pergunte: quem mais vive igual a essa pessoa?
+> 🎭 **“Parecia que ia a...”** = comparação. Não fale só da roupa: fale do **sentimento**.
+> 🔝 **-íssimo** = sentimento no **máximo**. Diga qual e por quê.
+> 🤐 **Silêncio** depois de uma fala forte = as pessoas ficaram **pensando** ou **sem graça**.`,
+`# Antes de responder
+> 1. Leia a PERGUNTA primeiro: você já sabe o que caçar no texto.
+> 2. A resposta está NO TEXTO. Volte e ache o trecho — não chute de memória.
+> 3. Palavra difícil? Leia a frase inteira: o contexto dá a pista.
+> 4. Às vezes o texto não diz com todas as letras: você DEDUZ (inferência).
+> 5. Figurado ou literal? Pergunte: “isso pode acontecer de verdade?”
+> 6. Humor quase sempre nasce de um exagero ou de um mal-entendido.`],
+};
+
+/* SALVO:inicio — salvamento duplo: navegador (localStorage) + nuvem (VPS, _quiz_manu_servidor.py).
+   O MESMO bloco é copiado para as páginas do site pelo _estudo_manu_site.py: editar só aqui.
+   Regra: vence o mais novo (campo "atualizado"); sem internet, segue só no navegador e envia depois. */
+const SALVO = (() => {
+  // ?api=<url> troca o servidor (teste local); aberto como arquivo (file://), salva só no navegador
+  const API = new URLSearchParams(location.search).get("api") || (location.protocol === "file:" ? "" : "https://vps-contabo.tail1ebe5b.ts.net/api/manu/");
+  const pend = {}, tmr = {}; let ouvStatus = [], ouvAdota = [], status = API ? "…" : "local", ultimo = 0;
+  const aviso = s => { status = s; if (s === "nuvem") ultimo = Date.now(); ouvStatus.forEach(f => { try { f(s); } catch(e){} }); };
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+  const lerLocal = ch => { try { return JSON.parse(localStorage.getItem(ch)) || null; } catch(e){ return null; } };
+  const gravarLocal = (ch, o) => { try { localStorage.setItem(ch, JSON.stringify(o)); } catch(e){} };
+  async function buscar(vaga){
+    if (!API) return undefined;
+    try { const r = await fetch(API + vaga, {cache:"no-store"});
+      if (r.status === 404){ aviso("nuvem"); return null; }
+      if (!r.ok) throw 0; aviso("nuvem"); return await r.json();
+    } catch(e){ aviso("offline"); return undefined; }
+  }
+  async function enviar(vaga, o, fim){
+    if (!API) return null;
+    try { const corpo = JSON.stringify(o);
+      const r = await fetch(API + vaga, {method:"PUT", headers:{"Content-Type":"application/json"}, body:corpo, keepalive: !!fim && corpo.length < 60000});
+      if (r.status === 409){ aviso("nuvem"); return await r.json(); }
+      if (!r.ok) throw 0; aviso("nuvem"); delete pend[vaga]; return null;
+    } catch(e){ aviso("offline"); return null; }
+  }
+  const adotar = (vaga, ch, o) => { gravarLocal(ch, o); ouvAdota.forEach(f => { try { f(vaga, o); } catch(e){} }); };
+  // Na abertura: compara navegador × nuvem e fica com o mais novo (devolve o objeto da nuvem se ele venceu).
+  async function sincronizar(vaga, ch, atual){
+    const n = await buscar(vaga); if (n === undefined) return null;
+    const tl = (atual && atual.atualizado) || 0, tn = (n && n.atualizado) || 0;
+    if (n && tn > tl){ gravarLocal(ch, n); return n; }
+    if (atual && tl > tn){ const r = await enviar(vaga, atual); if (r){ gravarLocal(ch, r); return r; } }
+    return null;
+  }
+  function salvar(vaga, ch, o){
+    o.atualizado = Date.now(); gravarLocal(ch, o);
+    if (!API) return;
+    pend[vaga] = [ch, o]; clearTimeout(tmr[vaga]);
+    tmr[vaga] = setTimeout(async () => { const r = await enviar(vaga, o); if (r) adotar(vaga, ch, r); }, 1200);
+  }
+  function descarregar(){ for (const v in pend){ clearTimeout(tmr[v]); enviar(v, pend[v][1], true); } }
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") descarregar(); });
+  addEventListener("pagehide", descarregar);
+  addEventListener("online", () => { for (const v in pend) enviar(v, pend[v][1]); });
+  setInterval(() => { for (const v in pend) enviar(v, pend[v][1]); }, 30000);
+  const texto = () => !API ? "💾 salvo neste aparelho" : status === "nuvem" ? "☁️ salvo na nuvem" + (ultimo ? " às " + new Date(ultimo).toTimeString().slice(0,5) : "")
+    : status === "offline" ? "💾 salvo no aparelho (sem internet: envio depois)" : "☁️ conectando…";
+  return {lerLocal, salvar, sincronizar, texto, aoStatus: f => ouvStatus.push(f), aoAdotar: f => ouvAdota.push(f), get status(){ return status; }};
+})();
+/* SALVO:fim */
+
+/* ================================================================ ESTADO */
+const CHAVE = "quiz_manu_v2";
+let D = carregar();
+function novo(){ return {certas:{}, erros:{}, vistas:{}, marcos:[], capturas:[], recorde:0, respondidas:0, acertosTotal:0, chefoes:0, ajustes:{grande:false, facil:false}}; }
+// 08/12/2026: o tema "fabula" saiu. O Snorlax capturado lá passa para "justifica" (sanduíche da resposta), que herdou o Snorlax.
+function migrar(d){
+  if (Array.isArray(d.capturas) && d.capturas.includes("fabula")){
+    d.capturas = d.capturas.filter(k => k !== "fabula");
+    if (!d.capturas.includes("justifica")) d.capturas.push("justifica");
+  }
+  return d;
+}
+function carregar(){ try { return migrar(Object.assign(novo(), JSON.parse(localStorage.getItem(CHAVE)) || {})); } catch(e){ return novo(); } }
+function salvar(){ SALVO.salvar("jogo", CHAVE, D); }
+SALVO.aoAdotar((vaga, o) => { if (vaga !== "jogo") return; D = migrar(Object.assign(novo(), o)); if (!J) menu(); });
+const nCertas = () => Object.keys(D.certas).filter(id => BANCO.some(q => q.id===id)).length;
+const certasTema = t => BANCO.filter(q => q.tema===t && D.certas[q.id]).length;
+function aplicarAjustes(){ document.body.classList.toggle("letra-grande", !!D.ajustes.grande); document.body.classList.toggle("letra-facil", !!D.ajustes.facil); }
+
+/* ================================================================ UTILITÁRIOS */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const embaralhar = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const sorteio = a => a[Math.floor(Math.random()*a.length)];
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // **negrito** nas perguntas, aulas e explicações
+const limpo = s => String(s).replace(/\*\*/g, "");
+const ONDE = {fala:0, ouve:1, longe:2};
+// divide um parágrafo em frases (para o Detetive do trecho)
+function frases(t){ return (t.match(/[^.!?…]+(?:[.!?…]+[”"»]?|$)/g) || []).map(x => x.trim()).filter(Boolean); }
+function partesTexto(chave){
+  let k = 0;
+  return TEXTOS[chave][1].split("\n").filter(l => l.trim()).map(par => {
+    const m = par.match(/^\[(\d+)\]\s*(.*)$/);
+    return {num: m ? m[1] : "", frases: frases(m ? m[2] : par).map(t => ({k:k++, t}))};
+  });
+}
+function alvosTrecho(q){ const todas = partesTexto(q.texto).flatMap(p => p.frases); return q.alvos.map(a => todas.filter(f => f.t.includes(a)).map(f => f.k)); }
+function ligarTexto(){ document.querySelectorAll(".ouvirtx").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); falar(TEXTOS[b.dataset.tx][1].replace(/\[\d+\]/g, "").replace(/🟨/g, "")); }); }
+function marcarOpcoes(caixa, ops, certa, clicado){
+  caixa.querySelectorAll(".opcao").forEach(x => {
+    x.disabled = true; const o = ops[+x.dataset.k];
+    if (o === certa) x.classList.add("certa"); else if (x === clicado) x.classList.add("errada");
+  });
+}
+function avatar(k){ return SPR[k] ? svg(k) : `<span>${k}</span>`; }
+function falar(txt){
+  if (!("speechSynthesis" in window)) { alert("Este navegador não tem leitura em voz alta."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(limpo(txt).replace(/[\[\]“”–—]/g," ").replace(/___/g," lacuna "));
+  u.lang = "pt-BR"; u.rate = 0.92;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("pt"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function confete(){
+  const cores = ["#ffd21f","#e8484f","#3e8ef7","#2fb36b","#8a4fd8","#ff9f1a"];
+  for (let i=0;i<70;i++){
+    const d = document.createElement("div"); d.className = "conf";
+    d.style.left = Math.random()*100+"vw"; d.style.background = sorteio(cores);
+    d.style.animationDuration = (1.8+Math.random()*1.8)+"s"; d.style.animationDelay = Math.random()*.6+"s";
+    document.body.appendChild(d); setTimeout(()=>d.remove(), 4500);
+  }
+}
+let filaModal = [];
+function modal(html){ filaModal.push(html); if (filaModal.length===1) mostrarModal(); }
+function mostrarModal(){
+  if (!filaModal.length){ $("#modal").classList.remove("on"); return; }
+  $("#modalc").innerHTML = filaModal[0] + `<button class="btn ama centro" id="fecha">Uhuul! Continuar</button>`;
+  $("#modal").classList.add("on"); confete();
+  $("#fecha").onclick = () => { filaModal.shift(); mostrarModal(); };
+}
+
+/* ================================================================ TELAS */
+function topo(){
+  const n = nCertas(), prox = MARCOS.find(m => n < m[0]);
+  const ant = [...MARCOS].reverse().find(m => n >= m[0]);
+  const base = ant ? ant[0] : 0, alvo = prox ? prox[0] : base || 1;
+  const pct = prox ? Math.round(100*(n-base)/(alvo-base)) : 100;
+  return `<div class="topo"><div style="width:58px">${svg("pikachu")}</div><div style="flex:1">
+    <div class="nome">Treinadora Manu</div>
+    <div class="mini">⭐ ${n} acertos · ${prox ? `faltam ${prox[0]-n} para: ${prox[2]}` : "todos os prêmios conquistados!"}</div>
+    <div class="barra"><i style="width:${pct}%"></i></div></div></div>`;
+}
+function tela(html){ $("#app").innerHTML = topo() + html + `<div class="rodape">${/github\.io$/.test(location.hostname) ? `<a href="./" style="color:#fff">📚 Prova corrigida e provas de treino</a><br>` : ""}<span class="salvo-status">${SALVO.texto()}</span><br>Recuperação de Português · 6º ano · 3ª etapa</div>`; window.scrollTo(0,0); }
+SALVO.aoStatus(() => document.querySelectorAll(".salvo-status").forEach(e => e.textContent = SALVO.texto()));
+
+function menu(){
+  aplicarAjustes();
+  tela(`<div class="cartao"><h1>Oi, Manu! 👋</h1><p>Bora treinar para a recuperação? Cada assunto tem um Pokémon para capturar.</p>
+    <button class="btn ama" data-a="misto"><span class="ic">🎲</span><span>Revisão da prova<small>10 questões misturadas de tudo</small></span></button>
+    <button class="btn azul" data-a="chefao"><span class="ic">😴</span><span>Chefão da prova<small style="color:#fffc">10 questões no jeito da prova · acorde o Snorlax gigante</small></span></button>
+    <button class="btn" data-a="temas"><span class="ic">📚</span><span>Escolher assunto<small>treinar uma matéria só</small></span></button>
+    <button class="btn" data-a="aulas"><span class="ic">💡</span><span>Aula rápida<small>relembrar a matéria antes de jogar</small></span></button>
+    <button class="btn roxo" data-a="desafio"><span class="ic">🎈</span><span>Desafio ${DESAFIO}<small style="color:#fffc">${DESAFIO} certas seguidas · recorde: ${D.recorde}</small></span></button>
+    <button class="btn" data-a="colecao"><span class="ic">🏅</span><span>Minha coleção<small>${D.capturas.filter(k=>TEMAS[k]).length}/${Object.keys(TEMAS).length} Pokémon · ${D.marcos.length}/${MARCOS.length} prêmios</small></span></button>
+    <button class="btn cinza" data-a="ajustes"><span class="ic">⚙️</span><span>Ajustes<small>tamanho da letra, backup</small></span></button></div>`);
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({
+    misto:()=>jogar(null), chefao, temas, aulas, desafio, colecao, ajustes})[b.dataset.a]());
+}
+
+function temas(){
+  tela(`<div class="cartao"><h2>📚 Escolha o assunto</h2>${Object.entries(TEMAS).map(([k,t]) => {
+      const tot = BANCO.filter(q=>q.tema===k).length, c = certasTema(k), cap = D.capturas.includes(k);
+      return `<button class="btn" data-t="${k}"><span class="ic" style="width:56px">${cap ? svg(t.poke) : t.ic}</span>
+        <span style="flex:1">${t.nome}<small>${c}/${tot} certas · ${cap ? "✅ "+t.pnome+" capturado" : `faltam ${Math.max(0,CAPTURA-c)} para o ${t.pnome}`}</small></span></button>`;
+    }).join("")}<button class="btn cinza centro" id="volta">⬅ Voltar</button></div>`);
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => jogar(b.dataset.t));
+  $("#volta").onclick = menu;
+}
+
+function aulas(){
+  tela(`<div class="cartao"><h2>💡 Aula rápida</h2>${Object.entries(TEMAS).map(([k,t]) =>
+      `<button class="btn" data-t="${k}"><span class="ic">${t.ic}</span><span>${t.nome}</span></button>`).join("")}
+    <button class="btn cinza centro" id="volta">⬅ Voltar</button></div>`);
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => aula(b.dataset.t, 0));
+  $("#volta").onclick = menu;
+}
+function aula(t, i){
+  const blocos = AULAS[t], txt = blocos[i];
+  const html = txt.split("\n").map(l => l.startsWith("# ") ? `<h3>${rich(l.slice(2))}</h3>`
+      : l.startsWith("> ") ? `<div class="ex">${rich(l.slice(2))}</div>` : `<p>${rich(l)}</p>`).join("");
+  tela(`<div class="cartao aula"><span class="chip">${TEMAS[t].ic} ${TEMAS[t].nome} · ${i+1}/${blocos.length}</span>
+    <button class="ouvir" id="ouvir">🔊</button>${html}
+    <div class="linha">${i>0?`<button class="btn cinza centro" id="ant">⬅</button>`:""}
+    ${i<blocos.length-1?`<button class="btn azul centro" id="prox">Próxima ➡</button>`:`<button class="btn verde centro" id="jogar">Treinar ${TEMAS[t].nome} 🎮</button>`}</div>
+    <button class="btn cinza centro" id="volta">Voltar às aulas</button></div>`);
+  $("#ouvir").onclick = () => falar(txt.replace(/^[#>] /gm,""));
+  if ($("#ant")) $("#ant").onclick = () => aula(t, i-1);
+  if ($("#prox")) $("#prox").onclick = () => aula(t, i+1);
+  if ($("#jogar")) $("#jogar").onclick = () => jogar(t);
+  $("#volta").onclick = aulas;
+}
+
+/* ---------------- montar rodada: as que errou e as nunca vistas se alternam → depois as que já acertou */
+function prioridade(lista){
+  const nunca = embaralhar(lista.filter(q => !D.vistas[q.id]));
+  const errou = embaralhar(lista.filter(q => D.vistas[q.id] && !D.certas[q.id]));
+  const ok = lista.filter(q => D.certas[q.id]).sort((a,b) => (D.vistas[a.id]||0)-(D.vistas[b.id]||0));
+  const mix = []; for (let i=0; i<Math.max(nunca.length, errou.length); i++){ if (i<errou.length) mix.push(errou[i]); if (i<nunca.length) mix.push(nunca[i]); }
+  return [...mix, ...ok];
+}
+function montarRodada(tema){
+  const pool = BANCO.filter(q => !tema || q.tema===tema);
+  if (tema) return embaralhar(prioridade(pool).slice(0, POR_RODADA));
+  // misturado: espalhado entre os assuntos; no máximo 2 dos que pedem leitura longa
+  const LEITURA = {interpretacao:2, justifica:2};
+  const porTema = {}; for (const t in TEMAS) porTema[t] = prioridade(pool.filter(q => q.tema===t));
+  const r = []; let volta = 0;
+  while (r.length < POR_RODADA && volta < 20){
+    for (const t of embaralhar(Object.keys(TEMAS))){
+      if (r.length >= POR_RODADA) break;
+      if (LEITURA[t] && r.filter(q=>q.tema===t).length >= LEITURA[t]) continue;
+      const q = porTema[t].shift(); if (q) r.push(q);
+    }
+    volta++;
+  }
+  return embaralhar(r);
+}
+
+/* ---------------- chefão: 10 questões na ordem e no jeito da prova de 02/12 (texto primeiro, gramática depois) */
+const CHEFE_SLOTS = [
+  ["Detetive do trecho", q => q.tipo==="trecho"],
+  ["Crônica", q => q.tema==="interpretacao" && q.tipo==="mc" && /^cro/.test(q.id)],
+  ["Sanduíche com texto", q => q.tipo==="rp" && !!q.texto],
+  ["Adjetivo × locução", q => /^(loc|jlc)/.test(q.id)],
+  ["Este, esse, aquele", q => q.tipo==="cena" || /^jdm/.test(q.id)],
+  ["Frase e período", q => /^(frn|jfr|jpe)/.test(q.id)],
+  ["Formas nominais", q => /^(fnm|jfn)/.test(q.id)],
+  ["Radical", q => q.tipo==="corte"],
+  ["Regular × irregular", q => /^(reg|jrg)/.test(q.id)],
+  ["Verbo ou substantivo?", q => /^(sbt|jsb)/.test(q.id)],
+];
+function montarChefao(){
+  const usadas = new Set(), r = [];
+  for (const [, f] of CHEFE_SLOTS){
+    const q = prioridade(BANCO.filter(x => f(x) && !usadas.has(x.id)))[0];
+    if (q){ usadas.add(q.id); r.push(q); }
+  }
+  return r;
+}
+function chefao(){
+  J = {tema:null, fila: montarChefao(), i:0, seguidas:0, acertos:0, feitas:0, revanche:new Set(), marcas:[], desafio:false, chefao:true};
+  J.vidaMax = J.vida = J.fila.length; J.marcas = J.fila.map(()=>"");
+  proxima();
+}
+function barraChefe(){
+  const pct = Math.round(100*J.vida/Math.max(1,J.vidaMax));
+  return `<div class="chefe"><div class="av">${svg("snorlax")}</div><div style="flex:1"><b>😴 Snorlax gigante</b> dormindo no caminho da prova!
+    <div class="barra vida"><i id="vida" style="width:${pct}%"></i></div><small id="vidatx">Sono: ${J.vida}/${J.vidaMax} · cada acerto toca a Poké Flauta 🎵</small></div></div>`;
+}
+function fimChefao(){
+  const venceu = J.vida <= 0, corrigidas = J.feitas - J.acertos;
+  if (venceu){
+    D.chefoes = (D.chefoes||0) + 1;
+    if (!D.marcos.includes("chefao")){
+      D.marcos.push("chefao");
+      modal(`<h1>🎵 Insígnia Poké Flauta!</h1><div style="width:180px;margin:0 auto">${svg("snorlax","voa")}</div>
+        <p>Você venceu o <b>Chefão da prova</b> pela primeira vez: 10 questões no jeito da prova de verdade!</p>`);
+    }
+    salvar();
+  }
+  tela(`<div class="cartao" style="text-align:center"><h1>${venceu ? "🎉 O Snorlax acordou!" : "Quase lá!"}</h1>
+    <div style="width:150px;margin:0 auto">${svg("snorlax", venceu ? "voa" : "")}</div>
+    <p>${venceu ? `Ele espreguiçou, bocejou e <b>saiu do caminho da prova</b>!` : "O Snorlax ainda está cochilando. Bora de novo?"}</p>
+    <p>✅ Certas de primeira: <b>${J.vidaMax - Math.min(J.vidaMax, J.revanche.size)}</b> de ${J.vidaMax}<br>
+    🔁 Erros que você corrigiu: <b>${corrigidas}</b> ${corrigidas ? "(isso é aprender!)" : ""}<br>🏆 Chefões vencidos: <b>${D.chefoes||0}</b></p>
+    <button class="btn azul centro" id="denovo">😴 Outro chefão</button>
+    <button class="btn cinza centro" id="menu">🏠 Menu</button></div>`);
+  if (venceu) confete();
+  $("#denovo").onclick = chefao;
+  $("#menu").onclick = menu;
+}
+
+/* ---------------- jogo */
+let J = null;
+function jogar(tema){
+  J = {tema, fila: montarRodada(tema), i:0, seguidas:0, acertos:0, feitas:0, revanche:new Set(), marcas:[], desafio:false};
+  if (!J.fila.length){ alert("Sem questões aqui."); return menu(); }
+  J.marcas = J.fila.map(()=>"");
+  proxima();
+}
+function desafio(){
+  J = {tema:null, fila: embaralhar(BANCO), i:0, seguidas:0, acertos:0, feitas:0, revanche:new Set(), marcas:[], desafio:true};
+  proxima();
+}
+function proxima(){
+  if (J.desafio && J.i >= J.fila.length){ J.fila = J.fila.concat(embaralhar(BANCO)); }
+  if (!J.desafio && J.i >= J.fila.length) return J.chefao ? fimChefao() : fimRodada();
+  mostrar(J.fila[J.i]);
+}
+function cabecalhoQ(q){
+  const t = TEMAS[q.tema];
+  const prog = J.desafio
+    ? `<div class="combo" style="text-align:left">🎈 Desafio: ${J.seguidas}/${DESAFIO} seguidas · recorde ${D.recorde}</div>`
+    : `<div class="pontos">${J.marcas.map((m,k)=>`<i class="${k===J.i?"a":m}"></i>`).join("")}</div>`;
+  const tx = q.texto && q.tipo!=="trecho" ? `<details class="texto" ${J.ultTexto!==q.texto?"open":""}><summary>📖 ${esc(TEXTOS[q.texto][0])}</summary><button class="ouvirtx" data-tx="${q.texto}">🔊 ouvir o texto</button>
+${esc(TEXTOS[q.texto][1])}</details>` : "";
+  J.ultTexto = q.texto;
+  return `${J.chefao ? barraChefe() : ""}${prog}<span class="chip">${t.ic} ${t.nome}</span>${J.revanche.has(q.id) && !J.desafio ? ` <span class="chip" style="background:#ffe1a8">🔁 revanche</span>`:""}${tx}`;
+}
+function mostrar(q){
+  const outro = {toque:mostrarToque, rp:mostrarRP, trecho:mostrarTrecho, corte:mostrarCorte, cena:mostrarCena}[q.tipo];
+  if (outro) return outro(q);
+  const ops = embaralhar([q.certa, ...q.erradas]);
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button><div class="pergunta">${rich(q.pergunta)}</div>
+    <div id="ops">${ops.map((o,k)=>`<button class="opcao" data-k="${k}"><b>${"ABCD"[k]}</b><span>${rich(o)}</span></button>`).join("")}</div>
+    <div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  ligarTexto();
+  $("#ouvir").onclick = () => falar(q.pergunta + ". " + ops.map((o,k)=>"ABCD"[k]+": "+o).join(". "));
+  $("#sair").onclick = sair;
+  $("#ops").querySelectorAll(".opcao").forEach(b => b.onclick = () => {
+    marcarOpcoes($("#ops"), ops, q.certa, b);
+    responder(q, ops[+b.dataset.k] === q.certa);
+  });
+}
+
+/* ---------------- Resposta + Porquê (2 passos) */
+function mostrarRP(q){
+  const ops1 = embaralhar([q.certa, ...q.erradas]), ops2 = embaralhar([q.porque, ...q.porqueErradas]);
+  const botoes = (ops, id) => `<div id="${id}">${ops.map((o,k)=>`<button class="opcao" data-k="${k}"><b>${"ABCD"[k]}</b><span>${rich(o)}</span></button>`).join("")}</div>`;
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button>
+    <span class="passo">🧀 Passo 1 de 2 · a RESPOSTA</span>
+    <div class="pergunta">${rich(q.pergunta)}</div>${botoes(ops1, "op1")}
+    <div id="passo2"></div><div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  ligarTexto();
+  $("#ouvir").onclick = () => falar(q.pergunta + ". " + ops1.map((o,k)=>"ABCD"[k]+": "+o).join(". "));
+  $("#sair").onclick = sair;
+  $("#op1").querySelectorAll(".opcao").forEach(b => b.onclick = () => {
+    const ok1 = ops1[+b.dataset.k] === q.certa;
+    marcarOpcoes($("#op1"), ops1, q.certa, b);
+    $("#passo2").innerHTML = `<p class="dica1">${ok1 ? "✅ Isso! Agora falta o pão de baixo: <b>prove</b>." : `Quase! A resposta é <b>${rich(q.certa)}</b>. Agora: <b>por quê?</b>`}</p>
+      <span class="passo p2">🍞 Passo 2 de 2 · POR QUÊ? (a prova)</span>${botoes(ops2, "op2")}`;
+    $("#ouvir").onclick = () => falar("Por quê? " + ops2.map((o,k)=>"ABCD"[k]+": "+o).join(". "));
+    $("#passo2").scrollIntoView({behavior:"smooth", block:"nearest"});
+    $("#op2").querySelectorAll(".opcao").forEach(b2 => b2.onclick = () => {
+      const ok2 = ops2[+b2.dataset.k] === q.porque;
+      marcarOpcoes($("#op2"), ops2, q.porque, b2);
+      const nota = ok1 && !ok2 ? "<p>🥪 A resposta estava certa, mas faltou a prova. Na prova, isso vale só <b>meio ponto</b>!</p>"
+        : !ok1 && ok2 ? "<p>🍞 O porquê você acertou! Agora é só juntar com a resposta certa.</p>" : "";
+      responder(q, ok1 && ok2, nota);
+    });
+  });
+}
+
+/* ---------------- Detetive do trecho */
+function mostrarTrecho(q){
+  const partes = partesTexto(q.texto), certos = new Set(alvosTrecho(q).flat());
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button>
+    <div class="pergunta">🔎 Detetive: toque na frase que <b>prova</b> isto:</div>
+    <div class="afirma">${rich(q.afirmacao)}</div>
+    <div class="cronica"><div style="font-weight:800;margin-bottom:6px">📖 ${esc(TEXTOS[q.texto][0])} <button class="ouvirtx" data-tx="${q.texto}">🔊 ouvir o texto</button></div>
+      ${partes.map(p => `<p>${p.num ? `<span class="num">${p.num}</span> ` : ""}${p.frases.map(f => `<span class="fr ${f.k % 2 ? "alt" : ""}" data-k="${f.k}" role="button" tabindex="0">${esc(f.t)}</span>`).join(" ")}</p>`).join("")}</div>
+    <button class="btn azul centro" id="conferir" disabled>🔎 É esta frase!</button><div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  ligarTexto();
+  $("#ouvir").onclick = () => falar("Toque na frase que prova isto: " + q.afirmacao);
+  $("#sair").onclick = sair;
+  let sel = null, feito = false;
+  document.querySelectorAll(".fr").forEach(f => f.onclick = () => {
+    if (feito) return;
+    document.querySelectorAll(".fr.sel").forEach(x => x.classList.remove("sel"));
+    f.classList.add("sel"); sel = +f.dataset.k; $("#conferir").disabled = false;
+  });
+  $("#conferir").onclick = () => {
+    feito = true; const ok = certos.has(sel);
+    document.querySelectorAll(".fr").forEach(f => {
+      const k = +f.dataset.k; f.classList.remove("sel");
+      if (k === sel) f.classList.add(ok ? "ok" : "x"); else if (!ok && certos.has(k)) f.classList.add("falta");
+    });
+    $("#conferir").remove();
+    responder(q, ok);
+  };
+}
+
+/* ---------------- Corta-radical */
+function mostrarCorte(q){
+  const [rad, resto] = q.palavra.split("|"), letras = (rad + resto).split("");
+  let corte = -1, feito = false;
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button><div class="pergunta">${rich(q.pergunta)}</div>
+    <p style="margin:4px 0;font-size:.85em;color:var(--suave)">✂️ Toque na <b>última letra do radical</b>. A tesoura corta logo depois dela.</p>
+    <div class="letras" id="letras"></div><div class="previa" id="previa"></div>
+    <button class="btn azul centro" id="conferir" disabled>✂️ Cortar aqui</button><div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  const desenhar = () => {
+    $("#letras").innerHTML = letras.map((l,k) => `<button class="letra ${feito ? (k < rad.length ? "ok" : "") : (k <= corte ? "rad" : "")}" data-k="${k}" ${feito ? "disabled" : ""}>${esc(l)}</button>${k === (feito ? rad.length-1 : corte) ? `<span class="tesoura">✂️</span>` : ""}`).join("");
+    const c = feito ? rad.length-1 : corte;
+    $("#previa").innerHTML = c >= 0 ? `radical: <b>${esc(letras.slice(0,c+1).join(""))}-</b> · terminação: ${esc(letras.slice(c+1).join(""))}` : "";
+    if (!feito) $("#letras").querySelectorAll(".letra").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      if (k === letras.length-1){ $("#previa").innerHTML = "🙂 O radical não pode ser a palavra inteira: sempre sobra uma terminação."; return; }
+      corte = k; $("#conferir").disabled = false; desenhar();
+    });
+  };
+  desenhar();
+  $("#ouvir").onclick = () => falar(q.pergunta + ". " + letras.join(""));
+  $("#sair").onclick = sair;
+  $("#conferir").onclick = () => {
+    const ok = corte + 1 === rad.length; feito = true; desenhar();
+    $("#conferir").remove();
+    responder(q, ok);
+  };
+}
+
+/* ---------------- Este, esse ou aquele? (cena) */
+function mostrarCena(q){
+  const i = ONDE[q.onde], perto = k => k === i ? ` ${q.obj}` : "";
+  const fala = rich(q.fala).replace("___", `<span class="lacuna" id="lacuna">?</span>`);
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button><div class="pergunta">Complete o balão de quem <b>fala</b> 🙋:</div>
+    <div class="balaofala">${fala}</div>
+    <div class="cena">
+      <div class="lugar"><div class="emo">🙋${perto(0)}</div>quem fala</div>
+      <div class="lugar"><div class="emo">🧍${perto(1)}</div>quem ouve</div>
+      <div class="lugar longe"><div class="emo">${i === 2 ? q.obj : "🌳"}</div>longe dos dois</div>
+    </div>
+    <div class="linha" id="formas">${q.formas.map((f,k) => `<button class="btn centro" data-k="${k}">${esc(f)}</button>`).join("")}</div>
+    <div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  $("#ouvir").onclick = () => falar("Complete o balão. Quem fala diz: " + q.fala + ". Onde está a coisa? " +
+    ["perto de quem fala", "perto de quem ouve", "longe dos dois"][i] + ". Escolha: " + q.formas.join(", ") + ".");
+  $("#sair").onclick = sair;
+  $("#formas").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, ok = k === i;
+    $("#formas").querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.k === i) x.classList.add("ok3"); else if (x === b) x.classList.add("x3"); });
+    $("#lacuna").textContent = q.formas[i]; $("#lacuna").classList.add(ok ? "ok" : "x");
+    responder(q, ok);
+  });
+}
+function mostrarToque(q){
+  const toks = [];
+  q.frase.split(" ").forEach(p => { const m = p.match(/^\[([^\]]+)\](.*)$/); toks.push(m ? {w:m[1], suf:m[2], alvo:true} : {w:p, suf:"", alvo:false}); });
+  // separa pontuação do fim, para o botão ficar só com a palavra
+  toks.forEach(t => { if (!t.alvo){ const m = t.w.match(/^(.*?)([.,;:!?]*)$/); t.w = m[1]; t.suf = m[2]; } });
+  tela(`<div class="cartao">${cabecalhoQ(q)}
+    <button class="ouvir" id="ouvir">🔊</button><div class="pergunta">${rich(q.pergunta)}</div>
+    <div class="palavras">${toks.map((t,k)=> t.w ? `<button class="pal" data-k="${k}">${esc(t.w)}</button>${esc(t.suf)}` : esc(t.suf)).join(" ")}</div>
+    <button class="btn azul centro" id="conferir">✔ Conferir</button><div id="fb"></div></div>
+    <button class="btn cinza centro" id="sair">🏠 Sair</button>`);
+  ligarTexto();
+  $("#ouvir").onclick = () => falar(q.pergunta + " " + toks.map(t=>t.w+t.suf).join(" "));
+  $("#sair").onclick = sair;
+  document.querySelectorAll(".pal").forEach(b => b.onclick = () => b.classList.toggle("sel"));
+  $("#conferir").onclick = () => {
+    const sel = new Set([...document.querySelectorAll(".pal.sel")].map(b=>+b.dataset.k));
+    if (!sel.size){ alert("Toque em pelo menos uma palavra 🙂"); return; }
+    let ok = true;
+    document.querySelectorAll(".pal").forEach(b => {
+      const k = +b.dataset.k, t = toks[k]; b.disabled = true;
+      if (t.alvo && sel.has(k)) b.classList.add("ok");
+      else if (!t.alvo && sel.has(k)){ b.classList.add("x"); ok = false; }
+      else if (t.alvo){ b.classList.add("falta"); ok = false; }
+      b.classList.remove("sel");
+    });
+    $("#conferir").remove();
+    responder(q, ok);
+  };
+}
+function respostaCerta(q){
+  if (q.tipo === "toque") return "as palavras com borda verde tracejada";
+  if (q.tipo === "rp") return `${rich(q.certa)} — ${rich(q.porque)}`;
+  if (q.tipo === "trecho") return "a frase marcada em verde no texto";
+  if (q.tipo === "corte"){ const [a, b] = q.palavra.split("|"); return `<b>${esc(a)}</b> | ${esc(b)} (radical: <b>${esc(a)}-</b>)`; }
+  if (q.tipo === "cena") return `<b>${esc(q.formas[ONDE[q.onde]])}</b>`;
+  return rich(q.certa);
+}
+function responder(q, ok, nota=""){
+  D.vistas[q.id] = (D.vistas[q.id]||0) + 1; D.respondidas++;
+  
+  let extra = "";
+  if (ok){
+    D.acertosTotal++; J.acertos++; J.seguidas++;
+    D.certas[q.id] = true;
+    if (!J.desafio) J.marcas[J.i] = J.marcas[J.i] || "c";
+    if (COMBO[J.seguidas] && !J.desafio) extra = `<div class="combo">${COMBO[J.seguidas]}</div>`;
+    if (J.chefao){
+      J.vida = Math.max(0, J.vida - 1);
+      if ($("#vida")){ $("#vida").style.width = Math.round(100*J.vida/J.vidaMax) + "%"; $("#vidatx").textContent = `Sono: ${J.vida}/${J.vidaMax} · cada acerto toca a Poké Flauta 🎵`; }
+      extra += `<div class="combo">🎵 Poké Flauta! ${J.vida ? `O Snorlax está acordando... (sono ${J.vida}/${J.vidaMax})` : "O Snorlax ACORDOU!"}</div>`;
+    }
+  } else {
+    D.erros[q.id] = (D.erros[q.id]||0) + 1;
+    if (!J.desafio){
+      J.marcas[J.i] = "e";
+      if (J.chefao || !J.revanche.has(q.id)){ J.revanche.add(q.id); J.fila.push(q); J.marcas.push(""); }   // no chefão volta quantas vezes precisar
+    }
+    if (J.desafio && J.seguidas > 0) extra = `<div class="combo">💥 Voltou pro zero! Você fez ${J.seguidas} seguidas.</div>`;
+    J.seguidas = 0;
+  }
+  J.feitas++;
+  if (J.desafio && J.seguidas > D.recorde) D.recorde = J.seguidas;
+  salvar();
+  const [av, msg] = sorteio(ok ? ACERTO : ERRO);
+  $("#fb").innerHTML = `<div class="feedback ${ok?"bom":"ruim"}">${extra}
+    <div class="fala"><div class="av">${avatar(av)}</div><div>${ok?"✅ ":"❌ "}${esc(msg)}</div></div>
+    <div class="explica">${ok?"":"<b>Resposta certa:</b> "+respostaCerta(q)+"<br>"}${nota}💡 ${rich(q.explica)}</div>
+    ${q.modelo ? `<div class="modelo">✍️ <b>Na prova, escreva assim:</b><br>${rich(q.modelo)}</div>` : ""}
+    ${!ok && !J.desafio ? `<p style="margin:6px 0 0;font-size:.85em">🔁 Essa volta no fim da rodada para a revanche!</p>`:""}
+    <button class="btn verde centro" id="prox" style="margin-top:10px">Próxima ➡</button></div>`;
+  $("#fb").scrollIntoView({behavior:"smooth", block:"nearest"});
+  $("#prox").onclick = () => { J.i++; proxima(); };
+  // prêmios
+  if (ok){
+    if (certasTema(q.tema) >= CAPTURA && !D.capturas.includes(q.tema)){
+      D.capturas.push(q.tema); salvar();
+      const t = TEMAS[q.tema];
+      modal(`<h2>Pokébola balançou...</h2><div style="width:120px;margin:0 auto">${svg("pokebola","balanca")}</div>
+        <h1>🎉 ${t.pnome} capturado!</h1><div style="width:180px;margin:0 auto">${svg(t.poke,"voa")}</div>
+        <p>Você acertou ${CAPTURA} questões diferentes de <b>${t.nome}</b>. Esse assunto está dominado!</p>`);
+    }
+    const nDepois = nCertas();
+    for (const [lim, chave, titulo, txt, des] of MARCOS){
+      if (nDepois >= lim && !D.marcos.includes(chave)){
+        D.marcos.push(chave); salvar();
+        modal(`<h1>${titulo}</h1><div style="width:200px;margin:0 auto">${des()}</div><p>${txt}</p>`);
+      }
+    }
+    if (J.desafio && J.seguidas === DESAFIO){
+      if (!D.marcos.includes("shiny")) { D.marcos.push("shiny"); salvar(); }
+      modal(`<h1>🎈 PIKACHU SHINY!</h1><div style="width:220px;margin:0 auto">${svg("shiny","voa")}</div>
+        <p><b>${DESAFIO} certas seguidas!</b> Só uma treinadora lendária consegue isso. O Pikachu shiny saiu voando de balões para comemorar!</p>`);
+    }
+  }
+}
+function sair(){
+  if (J && !J.desafio && J.i < J.fila.length && !confirm("Sair da rodada? O que você já acertou fica salvo.")) return;
+  menu();
+}
+function fimRodada(){
+  const pct = Math.round(100*J.acertos/Math.max(1,J.feitas));
+  const [av, frase] = pct===100 ? ["pikachu","Rodada PERFEITA! O Pikachu está soltando faíscas!"]
+    : pct>=70 ? ["gumball","Mandou bem demais! Mais uma e você vira lenda de Elmore."]
+    : pct>=40 ? ["darwin","Tá evoluindo! Cada erro de hoje é acerto na prova."]
+    : ["snorlax","Calma, sem pressa. Que tal uma Aula rápida e depois tentar de novo?"];
+  tela(`<div class="cartao" style="text-align:center"><h1>Fim da rodada!</h1>
+    <div style="width:120px;margin:0 auto">${avatar(av)}</div>
+    <p style="font-size:1.3em"><b>${J.acertos}</b> certas de <b>${J.feitas}</b> respostas</p><p>${frase}</p>
+    <button class="btn ama centro" id="denovo">🔄 Jogar de novo</button>
+    ${J.tema?`<button class="btn centro" id="aula">💡 Aula de ${TEMAS[J.tema].nome}</button>`:""}
+    <button class="btn cinza centro" id="menu">🏠 Menu</button></div>`);
+  if (pct===100) confete();
+  const t = J.tema;
+  $("#denovo").onclick = () => jogar(t);
+  if ($("#aula")) $("#aula").onclick = () => aula(t,0);
+  $("#menu").onclick = menu;
+}
+
+function colecao(){
+  const pokes = Object.entries(TEMAS).map(([k,t]) => {
+    const cap = D.capturas.includes(k);
+    return `<div class="item ${cap?"":"bloq"}">${svg(t.poke)}<div><b>${cap?t.pnome:"???"}</b><br>${t.nome}<br>${cap?"✅":`${certasTema(k)}/${CAPTURA}`}</div></div>`;
+  }).join("");
+  const premios = MARCOS.map(([lim,chave,titulo,,des]) => {
+    const tem = D.marcos.includes(chave);
+    return `<div class="item ${tem?"":"bloq"}">${des().replace("voa","").replace("balanca","")}<div><b>${titulo}</b><br>${tem?"✅":lim+" acertos"}</div></div>`;
+  }).join("") + `<div class="item ${D.marcos.includes("shiny")?"":"bloq"}">${svg("shiny")}<div><b>🎈 Pikachu Shiny</b><br>${D.marcos.includes("shiny")?"✅":"Desafio "+DESAFIO}</div></div>`
+    + `<div class="item ${D.marcos.includes("chefao")?"":"bloq"}">${svg("snorlax")}<div><b>🎵 Poké Flauta</b><br>${D.marcos.includes("chefao")?"✅ "+(D.chefoes||0)+"x":"vença o Chefão"}</div></div>`;
+  const tot = D.respondidas, pct = tot ? Math.round(100*D.acertosTotal/tot) : 0;
+  tela(`<div class="cartao"><h2>🏅 Pokédex da matéria</h2><div class="grade">${pokes}</div></div>
+    <div class="cartao"><h2>🎁 Prêmios</h2><div class="grade">${premios}</div></div>
+    <div class="cartao"><h2>📊 Números</h2><p>Respostas dadas: <b>${tot}</b> · certas: <b>${D.acertosTotal}</b> (${pct}%)<br>
+    Questões diferentes já acertadas: <b>${nCertas()}</b> de ${BANCO.length}<br>Recorde do Desafio ${DESAFIO}: <b>${D.recorde}</b> · Chefões vencidos: <b>${D.chefoes||0}</b></p>
+    <button class="btn cinza centro" id="volta">⬅ Voltar</button></div>`);
+  $("#volta").onclick = menu;
+}
+
+function ajustes(){
+  tela(`<div class="cartao"><h2>⚙️ Ajustes</h2>
+    <button class="btn" id="grande"><span class="ic">🔠</span><span>Letra grande: <b>${D.ajustes.grande?"ligada":"desligada"}</b></span></button>
+    <button class="btn" id="facil"><span class="ic">👓</span><span>Letra fácil de ler: <b>${D.ajustes.facil?"ligada":"desligada"}</b><small>letras mais abertas e espaçadas</small></span></button>
+    <h3>Backup do progresso</h3><p style="font-size:.85em">O progresso fica guardado neste aparelho <b>e na nuvem</b>: se abrir em outro aparelho, ele aparece lá sozinho. <span class="salvo-status">${SALVO.texto()}</span>. O código abaixo é um backup extra.</p>
+    <div class="linha"><button class="btn centro" id="copiar">📋 Copiar código</button><button class="btn centro" id="colar">📥 Colar código</button></div>
+    <button class="btn centro" id="zerar" style="color:var(--verm)">🗑️ Zerar progresso</button>
+    <button class="btn cinza centro" id="volta">⬅ Voltar</button></div>`);
+  $("#grande").onclick = () => { D.ajustes.grande = !D.ajustes.grande; salvar(); aplicarAjustes(); ajustes(); };
+  $("#facil").onclick = () => { D.ajustes.facil = !D.ajustes.facil; salvar(); aplicarAjustes(); ajustes(); };
+  $("#copiar").onclick = async () => {
+    const cod = btoa(unescape(encodeURIComponent(JSON.stringify(D))));
+    try { await navigator.clipboard.writeText(cod); alert("Código copiado! Cole no outro aparelho."); }
+    catch(e){ prompt("Copie este código:", cod); }
+  };
+  $("#colar").onclick = () => {
+    const cod = prompt("Cole aqui o código do backup:"); if (!cod) return;
+    try { D = migrar(Object.assign(novo(), JSON.parse(decodeURIComponent(escape(atob(cod.trim())))))); salvar(); alert("Progresso carregado!"); menu(); }
+    catch(e){ alert("Código inválido 😕"); }
+  };
+  $("#zerar").onclick = () => { if (confirm("Zerar TODO o progresso? Não dá para desfazer.") && confirm("Tem certeza mesmo?")){ D = novo(); salvar(); menu(); } };
+  $("#volta").onclick = menu;
+}
+
+/* ================================================================ TESTE DO BANCO (#teste) */
+function teste(){
+  const prob = [], ids = new Set();
+  for (const q of BANCO){
+    if (ids.has(q.id)) prob.push(q.id+": id repetido"); ids.add(q.id);
+    if (!TEMAS[q.tema]) prob.push(q.id+": tema desconhecido "+q.tema);
+    if (!q.explica) prob.push(q.id+": sem explicação");
+    if (q.texto && !TEXTOS[q.texto]) prob.push(q.id+": texto inexistente "+q.texto);
+    if (/f[áa]bula/i.test(JSON.stringify(q))) prob.push(q.id+": ainda fala de fábula");
+    if (q.tipo==="mc"){
+      if (q.erradas.length!==3) prob.push(q.id+": precisa de 3 erradas");
+      if (q.erradas.includes(q.certa)) prob.push(q.id+": certa repetida nas erradas");
+    } else if (q.tipo==="toque"){
+      if (!/\[[^\]]+\]/.test(q.frase)) prob.push(q.id+": toque sem [alvo]");
+    } else if (q.tipo==="rp"){
+      if (!q.pergunta || !q.certa || !q.porque) prob.push(q.id+": rp incompleta");
+      if (!(q.erradas||[]).length || !(q.porqueErradas||[]).length) prob.push(q.id+": rp sem alternativas erradas");
+      else if (q.erradas.includes(q.certa) || q.porqueErradas.includes(q.porque)) prob.push(q.id+": certa repetida nas erradas");
+    } else if (q.tipo==="trecho"){
+      if (!q.afirmacao || !q.texto || !TEXTOS[q.texto] || !(q.alvos||[]).length) prob.push(q.id+": trecho incompleto");
+      else alvosTrecho(q).forEach((m,k) => { if (m.length!==1) prob.push(q.id+": alvo “"+q.alvos[k]+"” casa com "+m.length+" frases"); });
+    } else if (q.tipo==="corte"){
+      const p = q.palavra.split("|"); if (p.length!==2 || !p[0] || !p[1]) prob.push(q.id+": corte precisa de um | no meio");
+    } else if (q.tipo==="cena"){
+      if (!(q.onde in ONDE)) prob.push(q.id+": onde inválido "+q.onde);
+      if ((q.formas||[]).length!==3) prob.push(q.id+": cena precisa de 3 formas");
+      if (!q.fala || q.fala.split("___").length!==2) prob.push(q.id+": fala precisa de uma lacuna ___");
+    } else prob.push(q.id+": tipo desconhecido "+q.tipo);
+  }
+  for (const t in TEMAS){ const n = BANCO.filter(q=>q.tema===t).length; if (n < CAPTURA) prob.push(t+": só "+n+" questões"); if (!AULAS[t]) prob.push(t+": sem aula"); }
+  for (const [nome, f] of CHEFE_SLOTS) if (!BANCO.some(f)) prob.push("chefão sem questão para: "+nome);
+  if (montarChefao().length !== CHEFE_SLOTS.length) prob.push("chefão montou "+montarChefao().length+" questões");
+  if (JSON.stringify(migrar({capturas:["fabula","verbo"]}).capturas) !== JSON.stringify(["verbo","justifica"])) prob.push("migração do Snorlax falhou");
+  const cont = Object.keys(TEMAS).map(t => t+": "+BANCO.filter(q=>q.tema===t).length).join("<br>");
+  const tipos = [...new Set(BANCO.map(q=>q.tipo))].map(t => t+": "+BANCO.filter(q=>q.tipo===t).length).join(" · ");
+  document.title = prob.length ? "TESTE FALHOU" : "TESTE OK";
+  $("#app").innerHTML = `<div class="cartao"><h2 id="resultado">${prob.length?"❌ "+prob.length+" problema(s)":"✅ banco OK"}</h2>
+    <p>Total: ${BANCO.length} questões<br>${cont}<br><br>Tipos: ${tipos}</p><pre>${esc(prob.join("\n"))}</pre></div>`;
+}
+
+// rotas: #teste (confere o banco) · #chefao · #q=<id> (prévia de uma questão, para conferir no navegador)
+const ROTA = decodeURIComponent(location.hash);
+if (ROTA === "#teste") teste();
+else if (ROTA === "#chefao"){ aplicarAjustes(); chefao(); }
+else if (ROTA.startsWith("#q=") && BANCO.some(q => q.id === ROTA.slice(3))){
+  aplicarAjustes();
+  J = {tema:null, fila:[BANCO.find(q => q.id === ROTA.slice(3))], i:0, seguidas:0, acertos:0, feitas:0, revanche:new Set(), marcas:[""], desafio:false};
+  proxima();
+}
+else menu();
+// abre com o salvo do navegador e, em seguida, confere a nuvem: se lá estiver mais novo (outro aparelho), adota
+if (ROTA !== "#teste") SALVO.sincronizar("jogo", CHAVE, D).then(n => { if (n){ D = migrar(Object.assign(novo(), n)); aplicarAjustes(); if (!J) menu(); } });
+</script>
+</body>
+</html>
